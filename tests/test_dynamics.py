@@ -214,6 +214,24 @@ def test_acceleration_under_a_force_matches_newton(raw, model, mass):
     assert (final - speed) / seconds == pytest.approx(expected, rel=0.1)
 
 
+@pytest.mark.parametrize("mass", [0.1, 1.0, 2.4, 2.8])
+def test_sliding_distance_does_not_depend_on_mass(raw, model, mass):
+    """Coulomb: v^2 / (2 mu g) for a light and a heavy cube alike. This needs the derived inverse
+    weights to follow the mass. With the nominal ones a 1 kg cube slides twice as far, and a heavy
+    one stops short."""
+    patch = ModelPatch(model)
+    patch.apply(DynamicsParams(object_mass_kg=mass, table_friction=0.3))
+    speed = 0.4
+    expected = speed**2 / (2 * 0.3 * 9.81)
+    assert slide(model, raw.initial_qpos, speed, seconds=0.5)[1] == pytest.approx(
+        expected, rel=0.05
+    )
+    for name in DERIVED_FIELDS:
+        getattr(model, name)[...] = patch.pristine[name]
+    stale = slide(model, raw.initial_qpos, speed, seconds=0.5)[1]
+    assert abs(stale / expected - 1) > 0.15 and (stale > expected) == (mass < 2)
+
+
 def test_lowering_only_the_object_friction_does_nothing(raw, model):
     """Why both geoms are set: MuJoCo uses the larger of the two coefficients."""
     nominal = slide(model, raw.initial_qpos, 0.4)

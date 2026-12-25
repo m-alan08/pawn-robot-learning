@@ -110,6 +110,7 @@ class ShiftedDynamicsEnv(gym.Wrapper):
     def reset(
         self, *, seed: int | None = None, options: dict[str, Any] | None = None
     ) -> tuple[Any, dict[str, Any]]:
+        self._pending_change = True  # stays set if anything below fails, so step() refuses
         self.patch.apply(self.params)
         self.delay = DelayLine(self.params.action_delay_steps)
         self.contacts.clear()
@@ -119,7 +120,7 @@ class ShiftedDynamicsEnv(gym.Wrapper):
 
     def step(self, action: Any) -> tuple[Any, Any, bool, bool, dict[str, Any]]:
         if self._pending_change:
-            raise RuntimeError("the dynamics were set but not applied; call reset() first")
+            raise RuntimeError("the dynamics are not applied; call reset() first")
         commanded = np.asarray(action, dtype=np.float32)
         if commanded.shape != (ACTION_DIM,) or not np.all(np.isfinite(commanded)):
             raise ActionContractError(f"action must be {ACTION_DIM} finite numbers, got {action!r}")

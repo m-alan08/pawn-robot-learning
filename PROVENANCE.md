@@ -35,3 +35,5 @@ Both versions were run on the same machine and package versions, in separate pro
 
 - 10 collections (nominal, train, validation, id_test and smoke; random actions with 2 episodes per configuration, and the three frozen policies with noise and 3 episodes): identical `content_sha256`.
 - Nominal model and 4 shifted models: identical digests.
+
+The one later change to the package, `step` refusing after a failed reset ([docs/MILESTONE_1.md](docs/MILESTONE_1.md)), was checked the same way and also changed none of these.

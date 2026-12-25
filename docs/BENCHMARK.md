@@ -67,12 +67,12 @@ Constant within an episode; set explicitly in every configuration; refused outsi
 
 What to know about each:
 
-- **Mass.** The nominal cube is already denser than lead (16,000 kg/m³), so there is little physically plausible room above it; held-out masses are lighter. `mj_setConst` refreshes the inverse weights MuJoCo derives from mass. Without it the contact solver uses stale values and the motion differs. With it, all model arrays equal those of a model compiled from an XML with the new values.
+- **Mass.** The nominal cube is already denser than lead (16,000 kg/m³), so there is little physically plausible room above it; held-out masses are lighter. `mj_setConst` refreshes the inverse weights MuJoCo derives from mass. Without it the contact solver uses stale values and the motion differs. With it, all model arrays equal those of a model compiled from an XML with the new values, and so do contact episodes ([MILESTONE_1.md](MILESTONE_1.md)).
 - **Friction.** MuJoCo uses the larger of two geoms' coefficients, and all geoms have 1.0, so lowering the object's friction alone changes nothing. Setting both geoms makes the object-table coefficient exactly `table_friction`. Contacts of the object or table with the gripper (and of the object with the floor) use `max(table_friction, 1.0)`: unchanged up to 1.0, raised with it above. The fingers often touch the table, so shifts above 1.0 are not purely object-table shifts. Above 1.0 a fast cube also starts to tip rather than slide.
 - **Gain.** FetchPush has no actuators (`nu = 0`): an action displaces a mocap body welded to the gripper. There is no motor strength to change, so the command is scaled. Gains above 1 are excluded because `env.step` would clip the result.
 - **Delay.** Integer control steps, deterministic. During the first `d` steps a zero command is executed.
 
-Order within a step: clip the command to [-1, 1], delay, scale, `env.step`. Every reset rebuilds the model from the unmodified one and empties the queue. The initial object position and goal depend only on the environment seed, so configurations can be compared on the same starts.
+Order within a step: clip the command to [-1, 1], delay, scale, `env.step`. Every reset rebuilds the model from the unmodified one and empties the queue. The initial object position and goal depend only on the environment seed, so configurations can be compared on the same starts. The robot and cube settle under nominal dynamics ([details](MILESTONE_1.md#known-property-the-start-state)).
 
 ## State and action definitions
 
