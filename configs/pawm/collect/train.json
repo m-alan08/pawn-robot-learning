@@ -1,0 +1,15 @@
+{
+  "name": "pawm_train",
+  "splits": "configs/pawm/splits_v1.json",
+  "split": "train",
+  "episodes_per_config": 100,
+  "policy": {
+    "kind": "sac_her",
+    "checkpoints": [
+      "fetch_push_fp32_seed0",
+      "fetch_push_fp32_seed1",
+      "fetch_push_fp32_seed2"
+    ],
+    "exploration_std": 0.2
+  }
+}

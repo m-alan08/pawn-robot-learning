@@ -1,0 +1,15 @@
+{
+  "name": "pawm_nominal",
+  "splits": "configs/pawm/splits_v1.json",
+  "split": "nominal",
+  "episodes_per_config": 200,
+  "policy": {
+    "kind": "sac_her",
+    "checkpoints": [
+      "fetch_push_fp32_seed0",
+      "fetch_push_fp32_seed1",
+      "fetch_push_fp32_seed2"
+    ],
+    "exploration_std": 0.2
+  }
+}

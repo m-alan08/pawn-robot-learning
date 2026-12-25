@@ -1,0 +1,13 @@
+{
+  "name": "pawm_smoke_policy",
+  "splits": "configs/pawm/splits_v1.json",
+  "split": "smoke",
+  "episodes_per_config": 2,
+  "policy": {
+    "kind": "sac_her",
+    "checkpoints": [
+      "fetch_push_fp32_seed0"
+    ],
+    "exploration_std": 0.1
+  }
+}

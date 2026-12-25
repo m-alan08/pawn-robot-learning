@@ -1,0 +1,15 @@
+{
+  "name": "pawm_heldout",
+  "splits": "configs/pawm/splits_v1.json",
+  "split": "heldout",
+  "episodes_per_config": 20,
+  "policy": {
+    "kind": "sac_her",
+    "checkpoints": [
+      "fetch_push_fp32_seed0",
+      "fetch_push_fp32_seed1",
+      "fetch_push_fp32_seed2"
+    ],
+    "exploration_std": 0.0
+  }
+}

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Data, weights and generated outputs live outside the repository ($PAWM_DATA_DIR,
+# default ~/pawm-data). Never commit them here.
+data/
+runs/
+experiments/
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.mp4
+*.gif
+MUJOCO_LOG.TXT
+.env
+.env.*

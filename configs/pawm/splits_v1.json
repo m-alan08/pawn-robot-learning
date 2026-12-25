@@ -1,0 +1,137 @@
+{
+  "name": "pawm-fetchpush",
+  "version": 1,
+  "env_id": "FetchPush-v4",
+  "description": "Frozen benchmark splits. Every configuration lists all four dynamics parameters. Do not edit: make a new version instead (docs/PAWM_BENCHMARK.md).",
+  "splits": {
+    "nominal": {
+      "uses": ["training"],
+      "env_seeds": [7000000, 7100000],
+      "seed_allocation": "per_config",
+      "rollout_seed": 8000000,
+      "data_sampling_seed": 9000000,
+      "groups": {
+        "nominal": [
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 0}
+        ]
+      }
+    },
+    "train": {
+      "uses": ["training"],
+      "env_seeds": [7100000, 7300000],
+      "seed_allocation": "per_config",
+      "rollout_seed": 8100000,
+      "data_sampling_seed": 9100000,
+      "groups": {
+        "single": [
+          {"object_mass_kg": 1.0, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 1.5, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.4, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 0.7, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 0.85, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.15, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.7, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.85, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 1},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 3}
+        ],
+        "object_pair": [
+          {"object_mass_kg": 1.0, "table_friction": 0.7, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 1.0, "table_friction": 1.15, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.4, "table_friction": 0.7, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.4, "table_friction": 1.15, "action_gain": 1.0, "action_delay_steps": 0}
+        ],
+        "actuation_pair": [
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.7, "action_delay_steps": 1},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.7, "action_delay_steps": 3},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.85, "action_delay_steps": 1},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.85, "action_delay_steps": 3}
+        ]
+      }
+    },
+    "validation": {
+      "uses": ["model_selection"],
+      "env_seeds": [7300000, 7400000],
+      "seed_allocation": "shared",
+      "rollout_seed": 8200000,
+      "data_sampling_seed": 9200000,
+      "groups": {
+        "single": [
+          {"object_mass_kg": 1.25, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.2, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 0.775, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.075, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.775, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 2}
+        ],
+        "object_pair": [
+          {"object_mass_kg": 1.25, "table_friction": 0.775, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.2, "table_friction": 1.075, "action_gain": 1.0, "action_delay_steps": 0}
+        ],
+        "actuation_pair": [
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.775, "action_delay_steps": 2},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.925, "action_delay_steps": 2}
+        ]
+      }
+    },
+    "id_test": {
+      "uses": ["evaluation"],
+      "env_seeds": [7400000, 7500000],
+      "seed_allocation": "shared",
+      "rollout_seed": 8300000,
+      "data_sampling_seed": 9300000,
+      "configs_from": ["nominal", "train"]
+    },
+    "heldout": {
+      "uses": ["evaluation"],
+      "env_seeds": [7500000, 7600000],
+      "seed_allocation": "shared",
+      "rollout_seed": 8400000,
+      "data_sampling_seed": 9400000,
+      "groups": {
+        "extrapolation": [
+          {"object_mass_kg": 0.25, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 0.5, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 0.3, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 0.45, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.5, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.4, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.5, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 4},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 5}
+        ],
+        "composition": [
+          {"object_mass_kg": 1.0, "table_friction": 1.0, "action_gain": 0.7, "action_delay_steps": 0},
+          {"object_mass_kg": 1.0, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 3},
+          {"object_mass_kg": 2.0, "table_friction": 0.7, "action_gain": 0.7, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 0.7, "action_gain": 1.0, "action_delay_steps": 3},
+          {"object_mass_kg": 1.0, "table_friction": 0.7, "action_gain": 0.7, "action_delay_steps": 3},
+          {"object_mass_kg": 2.4, "table_friction": 1.15, "action_gain": 0.85, "action_delay_steps": 1}
+        ],
+        "combined_extrapolation": [
+          {"object_mass_kg": 0.5, "table_friction": 0.45, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.5, "action_delay_steps": 4},
+          {"object_mass_kg": 0.5, "table_friction": 0.45, "action_gain": 0.5, "action_delay_steps": 4}
+        ]
+      }
+    },
+    "smoke": {
+      "uses": ["smoke"],
+      "env_seeds": [7900000, 8000000],
+      "seed_allocation": "shared",
+      "rollout_seed": 8900000,
+      "data_sampling_seed": 9900000,
+      "groups": {
+        "smoke": [
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 1.0, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 0.7, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.7, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 1.0, "action_delay_steps": 3},
+          {"object_mass_kg": 1.0, "table_friction": 0.7, "action_gain": 1.0, "action_delay_steps": 0},
+          {"object_mass_kg": 2.0, "table_friction": 1.0, "action_gain": 0.7, "action_delay_steps": 3}
+        ]
+      }
+    }
+  }
+}
