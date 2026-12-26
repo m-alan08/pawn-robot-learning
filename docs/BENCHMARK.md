@@ -97,7 +97,7 @@ The fourth action entry has no effect in FetchPush (blocked fingers). The execut
 
 ### What is a Markov state here
 
-- **`(qpos, qvel)` with the executed action, mass and friction** determines the next state, up to solver tolerance. Over a third of the `train` steps the largest difference was 2e-5 in `qpos` and 9e-4 in `qvel`; 99.9% were below 1e-9. Adding `qacc_warmstart` makes it bit-exact.
+- **`(qpos, qvel)` with the executed action, mass and friction** determines the next state, up to solver tolerance. Over a third of the `train` steps the largest difference was 2e-5 in `qpos` and 9e-4 in `qvel`; 99.9% were below 1e-9. Sustained pushes are less forgiving: in 12 of 88,383 pilot steps the cube's angular velocity differed by 0.001 to 0.6 rad/s, because the contact flickers and a tiny difference decides when it closes. Adding `qacc_warmstart` makes it bit-exact.
 - **Delay adds hidden history.** With the *commanded* action as input, the state must also contain `delay_buffer`. Otherwise the problem is partially observable, even if the delay is constant.
 - **The 25-entry observation is not strictly Markov.** It lacks the arm's joint state and the gripper's orientation. In a small check (82 pairs of recorded arm poses with the same observation, at rest) the effect on the next gripper position was about 0.1 mm (median) and 1 mm (largest), against steps of about 25 mm. The effect on contacts was not measured; the gripper does tilt during pushes.
 - **Unobserved parameters.** If the parameters vary across the data and are not an input, the model faces a hidden-parameter problem. That is PAWM's adaptation setting, and it should be a stated choice.

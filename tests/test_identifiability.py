@@ -16,6 +16,7 @@ from pawm.identifiability import (
     describe,
     load_shards,
     object_shift_windows,
+    ridge_predict,
     score,
     sensitivity,
 )
@@ -94,6 +95,21 @@ def test_the_probe_finds_a_signal_and_does_not_invent_one():
     assert score(empty, cross_predict(probe, empty))["mass"]["r2"] < 0.05
     motion = Probe("motion", 4, training_steps=400)  # the signal is in the force features
     assert score(full, cross_predict(motion, full))["mass"]["r2"] < 0.05
+
+
+def test_the_linear_probe_finds_a_signal_and_does_not_invent_one():
+    rng = np.random.default_rng(0)
+    group = np.repeat(np.arange(60), 20)
+    target = rng.normal(size=(1200, 2))
+    values = rng.normal(size=(1200, 4, 30)).astype(np.float32)
+    present = np.ones((1200, 4), dtype=bool)
+    empty = Windows(values, present, target, group, group)
+    informative = values.copy()
+    informative[:, -1, 27:29] = target
+    full = Windows(informative, present, target, group, group)
+    assert score(full, ridge_predict(full, "force", 4))["mass"]["r2"] > 0.7
+    assert score(full, ridge_predict(full, "motion", 4))["mass"]["r2"] < 0.05
+    assert score(empty, ridge_predict(empty, "force", 4))["mass"]["r2"] < 0.05
 
 
 def _result(noise_gain: float, r2_gain: float, low: float) -> dict:

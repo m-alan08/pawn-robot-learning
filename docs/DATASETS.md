@@ -53,7 +53,7 @@ Success in `train` is 94% or more in every configuration without delay, 80 to 98
 
 Measured on 2026-12-25 with one-off scripts that are not in this repository. "Training" is `nominal` and `train` together.
 
-**Verdict: varied enough for a baseline model of pushing. Not enough to show adaptation to mass, because most contacts are too short.**
+**Verdict: varied enough for a baseline model of pushing. Not suited to show adaptation to mass.** The reason first given here, that contacts are too short, was wrong. The [sustained-push pilot](SUSTAINED_PUSH.md) showed that mass has no systematic effect on motion, however long the contact lasts.
 
 | | Training | Validation |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ Signal over a whole contact: 2,803 recorded contacts at 2.0 kg and friction 1.0 
 | Friction 1.15 | 6.3 mm | 3.9 to 7.3 mm | 7.2 mm | 14.1 mm |
 | For comparison: start moved by 0.5 mm | 3.1 mm | 2.2 to 3.3 mm | 5.2 mm | 6.1 mm |
 
-"Gentle" means the table carries at most twice the cube's weight on average. For most contacts a mass shift is no larger than the effect of a 0.5 mm error in the starting position. Long contacts carry several times more mass signal, whether gentle or pressing. Friction is clearly visible.
+"Gentle" means the table carries at most twice the cube's weight on average. For most contacts a mass shift is no larger than the effect of a 0.5 mm error in the starting position. Long contacts show larger differences, but mostly because they amplify any small change: moving the start by only 0.1 mm shifts the result by 2.0 to 2.6 mm there. These are distances without a direction. Measured with a sign, the effect of mass on motion averages out to nothing ([SUSTAINED_PUSH.md](SUSTAINED_PUSH.md)). Friction is clearly visible.
 
 ## What to take into account when using it
 

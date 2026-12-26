@@ -29,6 +29,7 @@ uv run pawm smoke
 - [docs/BENCHMARK.md](docs/BENCHMARK.md): parameters, state and action definitions, splits, dataset format, limitations
 - [docs/MILESTONE_1.md](docs/MILESTONE_1.md): acceptance criteria and the validation of the MuJoCo dynamics shifts
 - [docs/DATASETS.md](docs/DATASETS.md): the collected training and validation data, its checks and its limitations
+- [docs/SUSTAINED_PUSH.md](docs/SUSTAINED_PUSH.md): scripted pushes with matched commands, and how identifiable mass and friction are
 - [docs/DATA.md](docs/DATA.md): data directory, policy checkpoints (not included), seed ranges
 - [PROVENANCE.md](PROVENANCE.md): where the code came from and what changed
 

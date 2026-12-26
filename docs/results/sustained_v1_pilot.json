@@ -1,0 +1,922 @@
+{
+  "description": {
+    "pushes": {
+      "episodes": 912,
+      "contacts": 922,
+      "contact_steps_quantiles_5_25_50_75_95": [
+        4.0,
+        6.0,
+        11.0,
+        19.0,
+        34.0
+      ],
+      "share_of_contacts_by_length": {
+        "1-2": 0.007592190889370932,
+        "3-5": 0.1735357917570499,
+        "6-11": 0.324295010845987,
+        "12-23": 0.2472885032537961,
+        "24+": 0.2472885032537961
+      },
+      "tipped": 0.0,
+      "left_the_table": 0.0,
+      "by_target": {
+        "4": {
+          "episodes": 228,
+          "achieved_steps_quantiles_5_25_50_75_95": [
+            4.0,
+            5.0,
+            5.0,
+            6.0,
+            6.0
+          ],
+          "within_25_percent_or_2_steps": 1.0,
+          "no_contact": 0.0,
+          "tipped": 0.0
+        },
+        "8": {
+          "episodes": 228,
+          "achieved_steps_quantiles_5_25_50_75_95": [
+            7.0,
+            8.0,
+            9.0,
+            9.0,
+            10.0
+          ],
+          "within_25_percent_or_2_steps": 0.9429824561403509,
+          "no_contact": 0.0,
+          "tipped": 0.0
+        },
+        "16": {
+          "episodes": 228,
+          "achieved_steps_quantiles_5_25_50_75_95": [
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            18.0
+          ],
+          "within_25_percent_or_2_steps": 1.0,
+          "no_contact": 0.0,
+          "tipped": 0.0
+        },
+        "32": {
+          "episodes": 228,
+          "achieved_steps_quantiles_5_25_50_75_95": [
+            31.35,
+            32.75,
+            33.0,
+            34.0,
+            34.0
+          ],
+          "within_25_percent_or_2_steps": 1.0,
+          "no_contact": 0.0,
+          "tipped": 0.0
+        }
+      },
+      "tipped_by_profile": {
+        "steady": 0.0,
+        "flick": 0.0,
+        "oscillating": 0.0
+      }
+    },
+    "rollouts": {
+      "episodes": 2000,
+      "contacts": 5464,
+      "contact_steps_quantiles_5_25_50_75_95": [
+        1.0,
+        2.0,
+        2.0,
+        3.0,
+        6.0
+      ],
+      "share_of_contacts_by_length": {
+        "1-2": 0.6575768667642753,
+        "3-5": 0.28074670571010246,
+        "6-11": 0.05710102489019034,
+        "12-23": 0.004392386530014641,
+        "24+": 0.00018301610541727673
+      },
+      "tipped": 0.204,
+      "left_the_table": 0.0165
+    }
+  },
+  "sensitivity": {
+    "pushes": {
+      "contacts": 400,
+      "replay_error_m": 0.0,
+      "median_contact_steps": 13.0,
+      "median_force_n": 34.08688472597768,
+      "changes": {
+        "start moved 0.1 mm": {
+          "median_distance_mm": 1.2340573022630932,
+          "median_travel_change_mm": -0.048602464537061504,
+          "median_force_change": -0.0022947607813481965,
+          "signal_to_noise": {
+            "motion": 0.05766874131125554,
+            "force": 0.021854502611332625
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.010856248858481037,
+              0.13119427609521953
+            ],
+            "force": [
+              0.0010081016971987514,
+              0.12448638661502323
+            ]
+          }
+        },
+        "start moved 0.5 mm": {
+          "median_distance_mm": 1.4188519837377753,
+          "median_travel_change_mm": -0.059707399371696224,
+          "median_force_change": -0.011449091284792785,
+          "signal_to_noise": {
+            "motion": 0.07084518452986148,
+            "force": 0.10954027541590712
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.01359696824721359,
+              0.12604677914836104
+            ],
+            "force": [
+              0.003008400906824201,
+              0.2139017023540932
+            ]
+          }
+        },
+        "mass 1.0": {
+          "median_distance_mm": 1.2615516589224804,
+          "median_travel_change_mm": 0.14282071280447864,
+          "median_force_change": -0.48759836138620644,
+          "signal_to_noise": {
+            "motion": 0.16946240934613652,
+            "force": 6.360647272317878
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.09049843167141404,
+              0.3030003902556348
+            ],
+            "force": [
+              5.256319320217317,
+              7.014579196187573
+            ]
+          }
+        },
+        "mass 1.5": {
+          "median_distance_mm": 1.1332342034001788,
+          "median_travel_change_mm": -0.009535667522710005,
+          "median_force_change": -0.23821590622866098,
+          "signal_to_noise": {
+            "motion": 0.011314445652811984,
+            "force": 2.5883361037422645
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.003479909728031519,
+              0.08144144121090958
+            ],
+            "force": [
+              2.1320839342578615,
+              2.888524260479628
+            ]
+          }
+        },
+        "mass 2.4": {
+          "median_distance_mm": 1.17000333845466,
+          "median_travel_change_mm": -0.049576835011825526,
+          "median_force_change": 0.1908373923572566,
+          "signal_to_noise": {
+            "motion": 0.058824870313883455,
+            "force": 1.6614608266328732
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.010763767339423563,
+              0.13470205663823714
+            ],
+            "force": [
+              1.3842756077309921,
+              1.8572898868741134
+            ]
+          }
+        },
+        "friction 0.7": {
+          "median_distance_mm": 3.5547052113086837,
+          "median_travel_change_mm": 1.0818293205557343,
+          "median_force_change": -0.34570317060273165,
+          "signal_to_noise": {
+            "motion": 1.283633161904508,
+            "force": 4.035240445716294
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.9508312807798185,
+              1.868710351580172
+            ],
+            "force": [
+              3.3741017509524602,
+              4.468251465675871
+            ]
+          }
+        },
+        "friction 0.85": {
+          "median_distance_mm": 1.520087828816325,
+          "median_travel_change_mm": 0.303772802924707,
+          "median_force_change": -0.14449453045010302,
+          "signal_to_noise": {
+            "motion": 0.3604384130747433,
+            "force": 1.4845816998891375
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.2265159569923341,
+              0.5060940145455097
+            ],
+            "force": [
+              1.210664594856257,
+              1.7004710817258382
+            ]
+          }
+        },
+        "friction 1.15": {
+          "median_distance_mm": 1.4072666240038931,
+          "median_travel_change_mm": -0.11633322495679242,
+          "median_force_change": 0.04979410782636745,
+          "signal_to_noise": {
+            "motion": 0.1380339602083679,
+            "force": 0.46226167639031573
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.05401895220692544,
+              0.24414539629954535
+            ],
+            "force": [
+              0.33000960308098276,
+              0.5984863777119209
+            ]
+          }
+        }
+      }
+    },
+    "rollouts": {
+      "contacts": 400,
+      "replay_error_m": 0.0,
+      "median_contact_steps": 2.0,
+      "median_force_n": 59.050841657433125,
+      "changes": {
+        "start moved 0.1 mm": {
+          "median_distance_mm": 0.45425039466199946,
+          "median_travel_change_mm": 0.01964767820224473,
+          "median_force_change": 0.00020379251308318052,
+          "signal_to_noise": {
+            "motion": 0.007424603446602198,
+            "force": 0.0030177174010233327
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.0003767167742959117,
+              0.01685072470125865
+            ],
+            "force": [
+              0.00016769917258456954,
+              0.012767115428573499
+            ]
+          }
+        },
+        "start moved 0.5 mm": {
+          "median_distance_mm": 3.1593600277830953,
+          "median_travel_change_mm": -0.14993799536766889,
+          "median_force_change": -0.0037431272156900797,
+          "signal_to_noise": {
+            "motion": 0.05665962897622342,
+            "force": 0.05553710779786165
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.010570078387814368,
+              0.11983167684853678
+            ],
+            "force": [
+              0.0007173707137636264,
+              0.12056090993441745
+            ]
+          }
+        },
+        "mass 1.0": {
+          "median_distance_mm": 3.192294661110629,
+          "median_travel_change_mm": 0.15304476821973534,
+          "median_force_change": -0.4869605312235035,
+          "signal_to_noise": {
+            "motion": 0.057833638250389334,
+            "force": 9.883765214802931
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.013196702553836058,
+              0.17813977990729746
+            ],
+            "force": [
+              7.2495768528133775,
+              12.390770838284368
+            ]
+          }
+        },
+        "mass 1.5": {
+          "median_distance_mm": 1.7352766562490096,
+          "median_travel_change_mm": 0.16163389893972863,
+          "median_force_change": -0.24047328259933487,
+          "signal_to_noise": {
+            "motion": 0.06107935964762258,
+            "force": 4.07344336697277
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.025575997174283823,
+              0.1257181598155531
+            ],
+            "force": [
+              2.9893330893358168,
+              5.0971895004463095
+            ]
+          }
+        },
+        "mass 2.4": {
+          "median_distance_mm": 1.2747080980650134,
+          "median_travel_change_mm": -0.0859901252811572,
+          "median_force_change": 0.1890434157356839,
+          "signal_to_noise": {
+            "motion": 0.03249455604699862,
+            "force": 2.5642177911126147
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.0123648187019808,
+              0.09233378574609037
+            ],
+            "force": [
+              1.8756500510903547,
+              3.205679953560228
+            ]
+          }
+        },
+        "friction 0.7": {
+          "median_distance_mm": 12.567905971352499,
+          "median_travel_change_mm": 5.992264893467196,
+          "median_force_change": -0.25275934821915924,
+          "signal_to_noise": {
+            "motion": 2.2643993922857986,
+            "force": 4.31495654702828
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              1.5504401067209412,
+              3.180707693164343
+            ],
+            "force": [
+              3.1686243533630027,
+              5.80366102704092
+            ]
+          }
+        },
+        "friction 0.85": {
+          "median_distance_mm": 7.329540587539457,
+          "median_travel_change_mm": 3.0058019890030048,
+          "median_force_change": -0.09559429060853428,
+          "signal_to_noise": {
+            "motion": 1.1358536910893504,
+            "force": 1.4879975858687216
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.729943007330965,
+              1.547505086297706
+            ],
+            "force": [
+              1.0071037934432512,
+              2.150664814187169
+            ]
+          }
+        },
+        "friction 1.15": {
+          "median_distance_mm": 6.466242107281538,
+          "median_travel_change_mm": -1.0331002654172512,
+          "median_force_change": 0.13272837926631412,
+          "signal_to_noise": {
+            "motion": 0.3903952269752788,
+            "force": 1.8456717271156038
+          },
+          "signal_to_noise_interval": {
+            "motion": [
+              0.2395875013020522,
+              0.7997850354082099
+            ],
+            "force": [
+              1.2542219687001355,
+              2.6914866079935944
+            ]
+          }
+        }
+      }
+    }
+  },
+  "windows": {
+    "pushes": 10102,
+    "rollouts": 16082,
+    "compared": 10102
+  },
+  "probe": {
+    "motion, noise": {
+      "pushes": {
+        "windows": 10102,
+        "groups": 48,
+        "mass": {
+          "r2": -0.15971642197457037,
+          "r2_interval": [
+            -0.48076621944069736,
+            -0.006839462413481205
+          ],
+          "relative_error": 0.45217846629021113
+        },
+        "friction": {
+          "r2": -8.984673648213288,
+          "r2_interval": [
+            -28.328149682347522,
+            -0.10157839349853284
+          ],
+          "relative_error": 0.8344247526063583
+        },
+        "distinguishability": {
+          "episodes": 528,
+          "mass 1.5 friction 1.0 vs mass 2.0 friction 0.7": 0.5876736111111112,
+          "mass 2.4 friction 0.7 vs mass 2.0 friction 0.85": 0.4500868055555556,
+          "error_correlation": -0.314606567333122
+        }
+      },
+      "rollouts": {
+        "windows": 10102,
+        "groups": 1169,
+        "mass": {
+          "r2": -0.3345469213836658,
+          "r2_interval": [
+            -0.4154200604501372,
+            -0.2595338528325763
+          ],
+          "relative_error": 0.47636488508797825
+        },
+        "friction": {
+          "r2": -0.1440737813984425,
+          "r2_interval": [
+            -0.20946134393644264,
+            -0.08045825351810787
+          ],
+          "relative_error": 0.22088577234029222
+        },
+        "distinguishability": {
+          "episodes": 1169,
+          "mass 1.5 friction 1.0 vs mass 2.0 friction 0.7": 0.5300968872397444,
+          "mass 2.4 friction 0.7 vs mass 2.0 friction 0.85": 0.4358592836645765,
+          "error_correlation": -0.018564826102436968
+        }
+      },
+      "all rollouts": {
+        "windows": 16082,
+        "groups": 1172,
+        "mass": {
+          "r2": -0.2677845554789593,
+          "r2_interval": [
+            -0.3521171289063639,
+            -0.18888964006185838
+          ],
+          "relative_error": 0.4583234232924477
+        },
+        "friction": {
+          "r2": -0.03869295828179431,
+          "r2_interval": [
+            -0.10372333176705252,
+            0.018869075157615017
+          ],
+          "relative_error": 0.20968672264034782
+        }
+      }
+    },
+    "motion, no noise": {
+      "pushes": {
+        "windows": 10102,
+        "groups": 48,
+        "mass": {
+          "r2": -0.14652482201568384,
+          "r2_interval": [
+            -0.4549197159453739,
+            -0.005087410641397986
+          ],
+          "relative_error": 0.449091738761881
+        },
+        "friction": {
+          "r2": -6.196300296259147,
+          "r2_interval": [
+            -19.354825035676793,
+            -0.08277276161221071
+          ],
+          "relative_error": 0.6737905846044654
+        },
+        "distinguishability": {
+          "episodes": 528,
+          "mass 1.5 friction 1.0 vs mass 2.0 friction 0.7": 0.6024305555555556,
+          "mass 2.4 friction 0.7 vs mass 2.0 friction 0.85": 0.44921875,
+          "error_correlation": -0.3119182244264626
+        }
+      },
+      "rollouts": {
+        "windows": 10102,
+        "groups": 1169,
+        "mass": {
+          "r2": -0.33341823428184747,
+          "r2_interval": [
+            -0.4139919661273142,
+            -0.2591687424639917
+          ],
+          "relative_error": 0.47612163142174835
+        },
+        "friction": {
+          "r2": -0.14018598452715691,
+          "r2_interval": [
+            -0.20779577297725627,
+            -0.07538953449739696
+          ],
+          "relative_error": 0.22047148658227889
+        },
+        "distinguishability": {
+          "episodes": 1169,
+          "mass 1.5 friction 1.0 vs mass 2.0 friction 0.7": 0.5322613894042465,
+          "mass 2.4 friction 0.7 vs mass 2.0 friction 0.85": 0.43394622170262515,
+          "error_correlation": -0.01776932324052699
+        }
+      },
+      "all rollouts": {
+        "windows": 16082,
+        "groups": 1172,
+        "mass": {
+          "r2": -0.2644028820768043,
+          "r2_interval": [
+            -0.3486583690155866,
+            -0.18576906127185394
+          ],
+          "relative_error": 0.45758931020327953
+        },
+        "friction": {
+          "r2": -0.03672267809474339,
+          "r2_interval": [
+            -0.10164924002658351,
+            0.020930522776663456
+          ],
+          "relative_error": 0.20946823366403514
+        }
+      }
+    },
+    "force, noise": {
+      "pushes": {
+        "windows": 10102,
+        "groups": 48,
+        "mass": {
+          "r2": 0.11962648696318634,
+          "r2_interval": [
+            -0.6289604873144928,
+            0.5446656850819738
+          ],
+          "relative_error": 0.38409125784568277
+        },
+        "friction": {
+          "r2": -0.024663376034403717,
+          "r2_interval": [
+            -0.8024899806180916,
+            0.4429274777818542
+          ],
+          "relative_error": 0.21454046211446293
+        },
+        "distinguishability": {
+          "episodes": 528,
+          "mass 1.5 friction 1.0 vs mass 2.0 friction 0.7": 0.6128472222222222,
+          "mass 2.4 friction 0.7 vs mass 2.0 friction 0.85": 0.4678819444444444,
+          "error_correlation": -0.7110775558969799
+        }
+      },
+      "rollouts": {
+        "windows": 10102,
+        "groups": 1169,
+        "mass": {
+          "r2": -0.20433629436657097,
+          "r2_interval": [
+            -0.2804806410178555,
+            -0.13056675205082202
+          ],
+          "relative_error": 0.4478643092822127
+        },
+        "friction": {
+          "r2": -0.013414217604387435,
+          "r2_interval": [
+            -0.07391580633162562,
+            0.04532573533319209
+          ],
+          "relative_error": 0.20663422866518266
+        },
+        "distinguishability": {
+          "episodes": 1169,
+          "mass 1.5 friction 1.0 vs mass 2.0 friction 0.7": 0.6176046176046176,
+          "mass 2.4 friction 0.7 vs mass 2.0 friction 0.85": 0.41694122648528004,
+          "error_correlation": -0.08045442308015592
+        }
+      },
+      "all rollouts": {
+        "windows": 16082,
+        "groups": 1172,
+        "mass": {
+          "r2": -0.15696530207910708,
+          "r2_interval": [
+            -0.23971020227334616,
+            -0.0814783493830359
+          ],
+          "relative_error": 0.43393260939490785
+        },
+        "friction": {
+          "r2": 0.0793567495401385,
+          "r2_interval": [
+            0.020879605882459323,
+            0.1316196317913764
+          ],
+          "relative_error": 0.19628120916296085
+        }
+      }
+    },
+    "force, no noise": {
+      "pushes": {
+        "windows": 10102,
+        "groups": 48,
+        "mass": {
+          "r2": 0.4088755593524951,
+          "r2_interval": [
+            0.2277556860490999,
+            0.552101740639081
+          ],
+          "relative_error": 0.30518791356228897
+        },
+        "friction": {
+          "r2": 0.12811033489821466,
+          "r2_interval": [
+            -0.33143526503069975,
+            0.45754224525241644
+          ],
+          "relative_error": 0.19636957014046036
+        },
+        "distinguishability": {
+          "episodes": 528,
+          "mass 1.5 friction 1.0 vs mass 2.0 friction 0.7": 0.6909722222222222,
+          "mass 2.4 friction 0.7 vs mass 2.0 friction 0.85": 0.3815104166666667,
+          "error_correlation": -0.5168992110514308
+        }
+      },
+      "rollouts": {
+        "windows": 10102,
+        "groups": 1169,
+        "mass": {
+          "r2": -0.15569273512097626,
+          "r2_interval": [
+            -0.2315664422640834,
+            -0.08677227984570926
+          ],
+          "relative_error": 0.4369725780764226
+        },
+        "friction": {
+          "r2": 0.008977890041188763,
+          "r2_interval": [
+            -0.0512381422831227,
+            0.06889263216973239
+          ],
+          "relative_error": 0.20411889334653907
+        },
+        "distinguishability": {
+          "episodes": 1169,
+          "mass 1.5 friction 1.0 vs mass 2.0 friction 0.7": 0.6464646464646465,
+          "mass 2.4 friction 0.7 vs mass 2.0 friction 0.85": 0.387926453395685,
+          "error_correlation": -0.04810293377681568
+        }
+      },
+      "all rollouts": {
+        "windows": 16082,
+        "groups": 1172,
+        "mass": {
+          "r2": -0.11304695716643165,
+          "r2_interval": [
+            -0.19349233454588197,
+            -0.04011569320804022
+          ],
+          "relative_error": 0.42406262238480147
+        },
+        "friction": {
+          "r2": 0.10351616602426372,
+          "r2_interval": [
+            0.04800217135187129,
+            0.15410737952371592
+          ],
+          "relative_error": 0.1934527944106497
+        }
+      }
+    }
+  },
+  "comparison": {
+    "motion, noise": {
+      "equal windows": {
+        "mass_r2_gain": 0.17483049940909545,
+        "interval": [
+          -0.14412178442404586,
+          0.37315006284067664
+        ]
+      },
+      "against all rollouts": {
+        "mass_r2_gain": 0.10806813350438893,
+        "interval": [
+          -0.22584879826308638,
+          0.3003595607562483
+        ]
+      }
+    },
+    "motion, no noise": {
+      "equal windows": {
+        "mass_r2_gain": 0.18689341226616363,
+        "interval": [
+          -0.12824096608008248,
+          0.380200396017284
+        ]
+      },
+      "against all rollouts": {
+        "mass_r2_gain": 0.11787806006112045,
+        "interval": [
+          -0.21258747787468993,
+          0.3069889437737904
+        ]
+      }
+    },
+    "force, noise": {
+      "equal windows": {
+        "mass_r2_gain": 0.3239627813297573,
+        "interval": [
+          -0.43257135947081926,
+          0.7674375964959742
+        ]
+      },
+      "against all rollouts": {
+        "mass_r2_gain": 0.2765917890422934,
+        "interval": [
+          -0.46557652949031725,
+          0.7200686145194951
+        ]
+      }
+    },
+    "force, no noise": {
+      "equal windows": {
+        "mass_r2_gain": 0.5645682944734713,
+        "interval": [
+          0.382408340425455,
+          0.7270023188492187
+        ]
+      },
+      "against all rollouts": {
+        "mass_r2_gain": 0.5219225165189267,
+        "interval": [
+          0.33348688546393085,
+          0.6875386369314767
+        ]
+      }
+    }
+  },
+  "history": {
+    "pushes, motion": {
+      "1": {
+        "mass_r2": -0.0005620182024945741,
+        "friction_r2": -0.004138280909262049
+      },
+      "2": {
+        "mass_r2": -0.0007876600444851611,
+        "friction_r2": -0.011667017339611174
+      },
+      "4": {
+        "mass_r2": -0.0012797029668782933,
+        "friction_r2": -0.08532255239329012
+      },
+      "8": {
+        "mass_r2": -0.00913085461219909,
+        "friction_r2": -1.5986729447590826
+      },
+      "16": {
+        "mass_r2": -0.15971642197457037,
+        "friction_r2": -8.984673648213288
+      },
+      "32": {
+        "mass_r2": -0.11863817134126742,
+        "friction_r2": -2.0495547753286916
+      }
+    },
+    "pushes, force": {
+      "1": {
+        "mass_r2": 0.2514522960634148,
+        "friction_r2": 0.27606163725584654
+      },
+      "2": {
+        "mass_r2": 0.33360104461612883,
+        "friction_r2": 0.318047626960429
+      },
+      "4": {
+        "mass_r2": 0.41921934379902404,
+        "friction_r2": 0.33622536737112596
+      },
+      "8": {
+        "mass_r2": 0.48123148501113866,
+        "friction_r2": 0.38205771804042954
+      },
+      "16": {
+        "mass_r2": 0.11962648696318634,
+        "friction_r2": -0.024663376034403717
+      },
+      "32": {
+        "mass_r2": -0.21911048510439501,
+        "friction_r2": -0.8764707697947065
+      }
+    },
+    "rollouts, motion": {
+      "1": {
+        "mass_r2": -0.018840890087277185,
+        "friction_r2": 0.023256901306657918
+      },
+      "2": {
+        "mass_r2": -0.03177679434295522,
+        "friction_r2": 0.02011559597205481
+      },
+      "4": {
+        "mass_r2": -0.06819660878492417,
+        "friction_r2": 0.016342628045774577
+      },
+      "8": {
+        "mass_r2": -0.18353004489454272,
+        "friction_r2": -0.0662347021744607
+      },
+      "16": {
+        "mass_r2": -0.3345469213836658,
+        "friction_r2": -0.1440737813984425
+      },
+      "32": {
+        "mass_r2": -0.3539099840631099,
+        "friction_r2": -0.1585853301958018
+      }
+    },
+    "rollouts, force": {
+      "1": {
+        "mass_r2": 0.0032303509367751504,
+        "friction_r2": 0.0740128230107252
+      },
+      "2": {
+        "mass_r2": 0.011176156902108603,
+        "friction_r2": 0.12264978637223256
+      },
+      "4": {
+        "mass_r2": 0.01740185605462785,
+        "friction_r2": 0.1417867609161635
+      },
+      "8": {
+        "mass_r2": -0.08370447039922357,
+        "friction_r2": 0.09061816124602173
+      },
+      "16": {
+        "mass_r2": -0.20433629436657097,
+        "friction_r2": -0.013414217604387435
+      },
+      "32": {
+        "mass_r2": -0.21010792508699017,
+        "friction_r2": -0.011802028075101667
+      }
+    }
+  },
+  "mass_r2_if_friction_were_known": 0.5317221505938404,
+  "gate": {
+    "motion": {
+      "signal_to_noise_gain": 0.18524172024865657,
+      "checks": {
+        "signal to noise at least doubles and the intervals do not overlap": false,
+        "mass R2 rises by at least 0.15 with equal data": false,
+        "mass R2 beats the full existing data": false
+      },
+      "passed": false
+    },
+    "force": {
+      "signal_to_noise_gain": 0.635417230721393,
+      "checks": {
+        "signal to noise at least doubles and the intervals do not overlap": false,
+        "mass R2 rises by at least 0.15 with equal data": false,
+        "mass R2 beats the full existing data": false
+      },
+      "passed": false
+    },
+    "proceed": false
+  }
+}
