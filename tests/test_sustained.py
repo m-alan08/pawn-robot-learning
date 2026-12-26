@@ -17,7 +17,15 @@ from pawm.dataset import (
 )
 from pawm.dynamics import DynamicsParams
 from pawm.env import make_pawm_env
-from pawm.push import GRIP_AREA, PHASES, TARGET_CONTACT_STEPS, Pusher, PushPlan, plan_push
+from pawm.push import (
+    GRIP_AREA,
+    PHASES,
+    PROFILES,
+    TARGET_CONTACT_STEPS,
+    Pusher,
+    PushPlan,
+    plan_push,
+)
 from pawm.splits import SplitError, load_splits
 from pawm.sustained import SustainedDesign, actuation, collect_pushes, contact_runs
 from pawm.validation import dataset_problems, replay
@@ -50,20 +58,22 @@ def push(params: DynamicsParams, plan: PushPlan, seed: int = 7_800_000):
     return episode, np.array(pusher.phases)
 
 
-def test_no_role_can_use_heldout_or_id_test_data():
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_no_role_can_use_heldout_or_id_test_data(version):
+    design = SustainedDesign.load(f"configs/pawm/sustained_{version}.json")
     held_out = SPLITS["heldout"]
     training = SPLITS["nominal"].ids | SPLITS["train"].ids
-    assert {c.disturbance_id for c in DESIGN.role("train").configs} == training
-    assert {c.disturbance_id for c in DESIGN.role("pilot").configs} == training
-    assert {c.disturbance_id for c in DESIGN.role("validation").configs} == SPLITS["validation"].ids
-    for role in DESIGN.roles.values():
+    assert {c.disturbance_id for c in design.role("train").configs} == training
+    assert {c.disturbance_id for c in design.role("pilot").configs} == training
+    assert {c.disturbance_id for c in design.role("validation").configs} == SPLITS["validation"].ids
+    for role in design.roles.values():
         assert not {c.disturbance_id for c in role.configs} & held_out.ids
         for split in SPLITS.splits.values():
             low, high = split.env_seed_block
             assert role.env_seed_block[1] <= low or high <= role.env_seed_block[0]
     for name in ("heldout", "id_test"):
         with pytest.raises(SplitError, match="no role"):
-            DESIGN.role(name)
+            design.role(name)
 
 
 @pytest.mark.parametrize(
@@ -84,6 +94,19 @@ def test_a_design_that_breaks_the_separation_is_refused(tmp_path, change, messag
     path.write_text(json.dumps(document))
     with pytest.raises(SplitError, match=message):
         SustainedDesign.load(path)
+
+
+def test_the_second_design_adds_long_pushes_and_releases_on_new_pilot_seeds():
+    second = SustainedDesign.load("configs/pawm/sustained_v2.json")
+    first_low, first_high = DESIGN.role("pilot").env_seed_block
+    low, high = second.role("pilot").env_seed_block
+    assert first_high <= low or high <= first_low
+    plans = [s.plan for s in second.scenarios(second.role("pilot"), 24)]
+    targets = [p.target_contact_steps for p in plans]
+    assert {t: targets.count(t) for t in TARGET_CONTACT_STEPS} == {4: 4, 8: 4, 16: 8, 32: 8}
+    assert {PROFILES[p.profile] for p in plans} == {
+        "steady", "release", "oscillating", "oscillating release",
+    }  # fmt: skip
 
 
 def test_scenarios_are_reproducible_and_a_longer_list_starts_with_a_shorter_one():

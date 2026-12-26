@@ -5,7 +5,7 @@ of a role runs the same scenarios. Configurations that share gain and delay also
 the same commands: the first of them runs the pusher, the others replay what it issued. Episodes of
 one scenario then differ only in mass and friction.
 
-Roles are defined in ``configs/pawm/sustained_v1.json``. They take their configurations from the
+Roles are defined in ``configs/pawm/sustained_v*.json``. They take their configurations from the
 nominal, train and validation splits and cannot refer to ``heldout`` or ``id_test``.
 """
 
@@ -75,6 +75,8 @@ class SustainedDesign:
     splits: Splits
     max_episode_steps: int
     plan_seed: int
+    targets: tuple[int, ...]  # planned contact steps, in rotation
+    profiles: tuple[int, ...]  # indices into PROFILES, in rotation
     roles: dict[str, Role]
 
     @classmethod
@@ -109,8 +111,12 @@ class SustainedDesign:
                 raise SplitError(f"role {role.name!r}: seeds overlap another block")
             taken.append(role.env_seed_block)
         file = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
+        targets = tuple(raw.get("targets", TARGET_CONTACT_STEPS))
+        if set(targets) != set(TARGET_CONTACT_STEPS):
+            raise SplitError(f"targets must cover {TARGET_CONTACT_STEPS}")
+        profiles = tuple(PROFILES.index(p) for p in raw.get("profiles", PROFILES[:3]))
         return cls(file, canonical_digest(raw), splits, raw["max_episode_steps"], raw["plan_seed"],
-                   roles)  # fmt: skip
+                   targets, profiles, roles)  # fmt: skip
 
     def role(self, name: str) -> Role:
         if name not in self.roles:
@@ -129,8 +135,8 @@ class SustainedDesign:
                 number = len(found)
                 observation, _ = env.reset(seed=seed)
                 rng = np.random.default_rng(np.random.SeedSequence([self.plan_seed, seed]))
-                target = TARGET_CONTACT_STEPS[number % len(TARGET_CONTACT_STEPS)]
-                profile = number // len(TARGET_CONTACT_STEPS) % len(PROFILES)
+                target = self.targets[number % len(self.targets)]
+                profile = self.profiles[number // len(self.targets) % len(self.profiles)]
                 cube = np.array(observation["achieved_goal"][:2])
                 try:
                     plan = plan_push(cube, target, profile, rng)
@@ -152,7 +158,7 @@ def contact_runs(touching: np.ndarray) -> np.ndarray:
     return runs
 
 
-def _replay_actor(commands: np.ndarray) -> Callable[..., np.ndarray]:
+def replay_actor(commands: np.ndarray) -> Callable[..., np.ndarray]:
     issued = iter(commands)
     return lambda observation, goal, rng: next(issued)
 
@@ -203,7 +209,7 @@ def collect_pushes(
                 key = (actuation(entry.params), scenario.number)
                 if key in issued:
                     commands, phases = issued[key]
-                    episode = run_episode(env, _replay_actor(commands), scenario.env_seed, rng)
+                    episode = run_episode(env, replay_actor(commands), scenario.env_seed, rng)
                 else:
                     pusher = Pusher(scenario.plan)
                     episode = run_episode(env, pusher, scenario.env_seed, rng)

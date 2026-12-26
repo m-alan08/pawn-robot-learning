@@ -78,7 +78,7 @@ The same tests on `motion` alone fail as well.
 
 ### 3. Telling mass from friction
 
-A steady push shows only the product of mass and friction. Two pairs of configurations have nearly the same product. The linear probe described below ranks them correctly in 69% (1.5 kg, 1.0 against 2.0 kg, 0.7) and 48% (2.4 kg, 0.7 against 2.0 kg, 0.85) of cases, where chance is 50%. Its errors in mass and friction are correlated (-0.46). **Mass and friction are not reliably separated.**
+A steady push shows only the product of mass and friction. Two pairs of configurations have nearly the same product. The linear probe described below ranks them correctly in 69% (1.5 kg, 1.0 against 2.0 kg, 0.7) and 52% (2.0 kg, 0.85 against 2.4 kg, 0.7) of cases, where chance is 50%. For the rollouts it is 74% and 65%. (An earlier version of this page and of the result files gave the second pair the wrong way round, as 48%.) Its errors in mass and friction are correlated (-0.46). **Mass and friction are not reliably separated.**
 
 ### 4. Contact duration
 
@@ -138,6 +138,36 @@ Not determined. The rule above and the command `pawm curve` exist, but choosing 
 1. A decision that models may receive the gripper force. Without it, no push data will make mass identifiable.
 2. New pilot seeds, and a new rule fixed in advance: a probe limited to the target range with 8 steps of history, and the force change compared with the spread between contacts.
 3. More long pushes, since those carry the clearest signal, and faster releases to separate friction from mass.
+
+## Second pilot: design and rule
+
+**Written and committed before the second pilot was run.** It rests on one decision by the project owner: models may receive the gripper force. The first pilot's result stands as it is.
+
+### What changed
+
+- **Force as a vector.** A wrist sensor reports three components, the first pilot used only their size. The rollouts did not record them, so they are recovered by exact re-simulation in memory. The stored files are not changed.
+- **More long pushes, and fast releases.** `configs/pawm/sustained_v2.json` plans 4, 8, 16 and 32 steps in the ratio 1:1:2:2. Half of the pushes speed up to 30 mm per step at the end, so that the cube slides on.
+- **Steadier estimators.** A linear and a network probe, both limited to the target range, on 8 steps of history. In addition a *force balance*, which fits Newton's and Coulomb's laws to one episode and is then corrected linearly on other scenarios.
+- **New seeds.** The pilot uses the block 7,850,000 to 7,900,000, which nothing has used before.
+
+### Rule
+
+All sensors have noise. "Rollouts" are the existing `nominal` and `train` datasets. Full collection goes ahead only if **all four** hold:
+
+1. **Windows.** With both probes, mass R2 from pushes exceeds the *best* mass R2 from rollouts by at least 0.15, and the 95% interval of the gain excludes zero. The best is taken over both probes, every history from 1 to 32 steps, and equal or all data.
+2. **Episodes.** The force balance gains at least 0.15 in mass R2 as well, with the interval excluding zero.
+3. **Contacts.** The change of the log force at 1.5 kg, divided by the spread of the log force between contacts, at least doubles, and the intervals do not overlap.
+4. **Level.** With both probes, the lower end of the interval of mass R2 from pushes is at least 0.3.
+
+The thresholds of 1 and 2 are those of the first pilot. **The design and the estimators were tried out beforehand** on the first pilot and on throwaway pushes (seeds 7,810,000 to 7,820,000, not kept), and there the rule was met: window gain 0.5, episode gain 0.3, ratio 1.1 against 0.2. The second pilot therefore tests whether this holds on new scenarios. It is not a blind prediction.
+
+### Size of the full datasets
+
+If the rule is met:
+
+1. Collect training pushes in growing numbers. The last 48 scenarios serve as the test set of the learning curve. Validation data is not used.
+2. Fit both probes to 12, 24, 48, 96 and 192 of the other scenarios. The training size is the smallest from which on no doubling lowers any of the four errors (mass and friction, both probes) by 5% or more. If the last doubling still does, double again.
+3. The validation size is the smallest that measures those errors with a standard error of at most 5%.
 
 ## Reproduce
 

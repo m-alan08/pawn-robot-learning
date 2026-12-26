@@ -25,11 +25,12 @@ from pawm.collect import (
     run_episode,
     sac_actor,
 )
+from pawm.confirm import confirm, learning_curve
 from pawm.dataset import Episode, leakage_problems, read_manifest
 from pawm.dynamics import BOUNDS, NOMINAL, DynamicsParams
 from pawm.env import make_pawm_env
 from pawm.envs.factory import make_env
-from pawm.identifiability import describe, followup, learning_curve, study
+from pawm.identifiability import describe, followup, study
 from pawm.paths import checkpoint_path
 from pawm.provenance import collect_provenance
 from pawm.splits import DEFAULT_SPLITS, ROOT, SplitError, load_splits, rollout_rng
@@ -205,6 +206,10 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_argument("--pushes", type=Path, nargs="+", required=True)
     sub.add_argument("--rollouts", type=Path, nargs="+", required=True)
     sub.add_argument("--out", type=Path, required=True, help="JSON file for the results")
+    sub = subs.add_parser("confirm", help="second pilot: compare with the gripper force vector")
+    sub.add_argument("--pushes", type=Path, nargs="+", required=True)
+    sub.add_argument("--rollouts", type=Path, nargs="+", required=True)
+    sub.add_argument("--out", type=Path, required=True, help="JSON file for the results")
     sub = subs.add_parser("curve", help="choose the dataset size from a learning curve")
     sub.add_argument("--pushes", type=Path, nargs="+", required=True)
     sub.add_argument("--sizes", type=int, nargs="+", required=True, help="numbers of scenarios")
@@ -268,6 +273,10 @@ def main(arguments: list[str] | None = None) -> int:
         result = followup(args.pushes, args.rollouts)
         args.out.write_text(json.dumps(result, indent=2) + "\n")
         _print(result["force_by_contact_length"])
+    elif args.command == "confirm":
+        result = confirm(args.pushes, args.rollouts)
+        args.out.write_text(json.dumps(result, indent=2) + "\n")
+        _print(result["rule"])
     elif args.command == "curve":
         result = learning_curve(args.pushes, args.sizes, args.test_scenarios)
         args.out.write_text(json.dumps(result, indent=2) + "\n")

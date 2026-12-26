@@ -1,0 +1,14 @@
+{
+  "name": "pawm-sustained-push-v2",
+  "description": "Second design of the scripted pushes, see docs/SUSTAINED_PUSH.md: more long pushes, and half of them end in a fast release. Same separation rules as v1. The train and validation blocks were never used under v1; the pilot block is new. The heldout and id_test splits have no role here.",
+  "splits": "configs/pawm/splits_v1.json",
+  "max_episode_steps": 120,
+  "plan_seed": 8960000,
+  "targets": [4, 16, 32, 8, 16, 32],
+  "profiles": ["steady", "release", "oscillating", "oscillating release"],
+  "roles": {
+    "pilot": {"configs_from": ["nominal", "train"], "uses": ["smoke"], "env_seeds": [7850000, 7900000]},
+    "train": {"configs_from": ["nominal", "train"], "uses": ["training"], "env_seeds": [7600000, 7700000]},
+    "validation": {"configs_from": ["validation"], "uses": ["model_selection"], "env_seeds": [7700000, 7750000]}
+  }
+}

@@ -247,7 +247,7 @@
         "distinguishability": {
           "episodes": 528,
           "mass 1.5 friction 1.0 vs mass 2.0 friction 0.7": 0.6440972222222222,
-          "mass 2.4 friction 0.7 vs mass 2.0 friction 0.85": 0.3975694444444444,
+          "mass 2.0 friction 0.85 vs mass 2.4 friction 0.7": 0.6024305555555556,
           "error_correlation": -0.05838982692521403
         }
       },
@@ -507,7 +507,7 @@
         "distinguishability": {
           "episodes": 1169,
           "mass 1.5 friction 1.0 vs mass 2.0 friction 0.7": 0.6857349000206143,
-          "mass 2.4 friction 0.7 vs mass 2.0 friction 0.85": 0.37039005207779785,
+          "mass 2.0 friction 0.85 vs mass 2.4 friction 0.7": 0.6296099479222022,
           "error_correlation": 0.030586209437838303
         }
       },
@@ -767,7 +767,7 @@
         "distinguishability": {
           "episodes": 528,
           "mass 1.5 friction 1.0 vs mass 2.0 friction 0.7": 0.6922743055555556,
-          "mass 2.4 friction 0.7 vs mass 2.0 friction 0.85": 0.4774305555555556,
+          "mass 2.0 friction 0.85 vs mass 2.4 friction 0.7": 0.5225694444444444,
           "error_correlation": -0.45792823022841594
         }
       },
@@ -1027,7 +1027,7 @@
         "distinguishability": {
           "episodes": 1169,
           "mass 1.5 friction 1.0 vs mass 2.0 friction 0.7": 0.7418058132343847,
-          "mass 2.4 friction 0.7 vs mass 2.0 friction 0.85": 0.34573280901264747,
+          "mass 2.0 friction 0.85 vs mass 2.4 friction 0.7": 0.6542671909873525,
           "error_correlation": -0.010364266592034882
         }
       },

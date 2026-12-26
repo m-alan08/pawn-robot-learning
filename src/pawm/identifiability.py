@@ -59,9 +59,6 @@ GATE: dict[str, Any] = {
     # mass R2 of the probe on unseen scenarios, with sensor noise, equal numbers of windows
     "r2_gain": 0.15,
 }
-# Learning curve: stop where doubling the scenarios improves both errors by less than this.
-CURVE_TOLERANCE = 0.05
-VALIDATION_STANDARD_ERROR = 0.05
 
 
 # --- Recorded contacts --------------------------------------------------------------------------
@@ -243,7 +240,28 @@ def _rotation(quaternion: np.ndarray) -> np.ndarray:
     )  # fmt: skip
 
 
-MOTION_FEATURES, FORCE_FEATURES = 27, 3
+# "vector" adds the direction of the gripper force; the first pilot did not have it.
+MOTION_FEATURES, FORCE_FEATURES, VECTOR_FEATURES = 27, 3, 4
+WIDTH = {
+    "motion": MOTION_FEATURES,
+    "force": MOTION_FEATURES + FORCE_FEATURES,
+    "vector": MOTION_FEATURES + FORCE_FEATURES + VECTOR_FEATURES,
+}
+
+
+def noisy_force(a: Arrays, noise: np.random.Generator | None) -> np.ndarray:
+    """The mean force vector on the cube in each step, as a wrist sensor would report it."""
+    force = a["robot_force"]
+    if noise is None:
+        return force
+    scale = 1 + NOISE["force_share"] * noise.standard_normal(force.shape)
+    return force * scale + NOISE["force_n"] * noise.standard_normal(force.shape)
+
+
+def _vector_features(force: np.ndarray) -> np.ndarray:
+    level = np.linalg.norm(force[:, :2], axis=1, keepdims=True)
+    signed = np.sign(force) * np.log1p(np.abs(force) / 5.0)
+    return np.concatenate([signed, np.log1p(level / 5.0)], axis=1).astype(np.float32)
 
 
 def _step_features(a: Arrays, noise: np.random.Generator | None) -> np.ndarray:
@@ -282,6 +300,7 @@ def object_shift_windows(
     shards: Sequence[tuple[DynamicsParams, Arrays]],
     history: int = HISTORY,
     noise_seed: int | None = None,
+    vectors: bool = False,
 ) -> Windows:
     """Windows that end during or just after a contact, from the configurations with nominal gain
     and delay (these are the ones in which mass and friction vary)."""
@@ -292,6 +311,9 @@ def object_shift_windows(
             continue
         noise = None if noise_seed is None else np.random.default_rng([noise_seed, k])
         features = _step_features(a, noise)
+        if vectors:
+            extra = None if noise_seed is None else np.random.default_rng([noise_seed, k, 1])
+            features = np.hstack([features, _vector_features(noisy_force(a, extra))])
         touching = a["step_contact"][:, ROBOT] > 0
         episode = np.repeat(np.arange(len(a["length"])), a["length"])
         near = touching.copy()
@@ -328,8 +350,7 @@ class Probe:
     training_steps: int = 1500
 
     def _inputs(self, windows: Windows) -> np.ndarray:
-        width = MOTION_FEATURES + (FORCE_FEATURES if self.sensors == "force" else 0)
-        values = windows.values[:, -self.history :, :width]
+        values = windows.values[:, -self.history :, : WIDTH[self.sensors]]
         parts = [values.reshape(len(values), -1), windows.present[:, -self.history :]]
         if self.friction_given:
             parts.append(windows.target[:, 1:] * 5)
@@ -410,7 +431,8 @@ def thin(windows: Windows, count: int, seed: int = 0) -> Windows:
 
 
 # Pairs of training configurations whose steady push force (mass x friction) is nearly the same.
-LOOKALIKES = (((1.5, 1.0), (2.0, 0.7)), ((2.4, 0.7), (2.0, 0.85)))
+# The second of each pair has the higher ratio of mass to friction.
+LOOKALIKES = (((1.5, 1.0), (2.0, 0.7)), ((2.0, 0.85), (2.4, 0.7)))
 
 
 def distinguishability(windows: Windows, predicted: np.ndarray) -> dict[str, Any]:
@@ -609,29 +631,59 @@ def decide(result: dict[str, Any]) -> dict[str, Any]:
 LENGTH_BINS = ((1, 3), (3, 6), (6, 12), (12, 24), (24, 1000))
 
 
-def ridge_predict(windows: Windows, sensors: str, history: int, seed: int = 0) -> np.ndarray:
-    """Like ``cross_predict`` with a linear probe on the window's mean, spread and last step.
-    Predictions are limited to the range of the targets."""
-    width = MOTION_FEATURES + (FORCE_FEATURES if sensors == "force" else 0)
-    values = windows.values[:, -history:, :width]
+def _summary(windows: Windows, sensors: str, history: int) -> np.ndarray:
+    values = windows.values[:, -history:, : WIDTH[sensors]]
     present = windows.present[:, -history:, None]
     count = present.sum(1)
     mean = (values * present).sum(1) / count
     spread = np.sqrt(((values - mean[:, None]) ** 2 * present).sum(1) / count)
-    x = np.concatenate([mean, spread, values[:, -1], mean**2], axis=1).astype(np.float64)
+    return np.concatenate([mean, spread, values[:, -1], mean**2], axis=1).astype(np.float64)
+
+
+def _ridge(x: np.ndarray, target: np.ndarray, query: np.ndarray) -> np.ndarray:
+    middle, scale = x.mean(0), x.std(0) + 1e-3
+    z, q = (np.clip((v - middle) / scale, -5, 5) for v in (x, query))
+    center = target.mean(0)
+    weights = np.linalg.solve(z.T @ z + 30.0 * np.eye(z.shape[1]), z.T @ (target - center))
+    return np.clip(q @ weights + center, target.min(0), target.max(0))
+
+
+def ridge_predict(
+    windows: Windows, sensors: str, history: int, seed: int = 0, score_on: Windows | None = None
+) -> np.ndarray:
+    """A linear probe on the window's mean, spread and last step, limited to the range of the
+    targets. Predicts every window from other scenarios, or ``score_on`` from all windows."""
+    x = _summary(windows, sensors, history)
+    if score_on is not None:
+        return _ridge(x, windows.target, _summary(score_on, sensors, history))
     groups = np.unique(windows.group)
     fold = np.random.default_rng(seed).permutation(len(groups)) % 5
     part = fold[np.searchsorted(groups, windows.group)]
     predicted = np.zeros_like(windows.target)
     for k in range(5):
-        fit = part != k
-        z = np.clip((x - x[fit].mean(0)) / (x[fit].std(0) + 1e-3), -5, 5)
-        center = windows.target[fit].mean(0)
-        weights = np.linalg.solve(
-            z[fit].T @ z[fit] + 30.0 * np.eye(z.shape[1]), z[fit].T @ (windows.target[fit] - center)
-        )
-        predicted[~fit] = z[~fit] @ weights + center
-    return np.clip(predicted, windows.target.min(0), windows.target.max(0))
+        predicted[part == k] = _ridge(x[part != k], windows.target[part != k], x[part == k])
+    return predicted
+
+
+def contact_force(chosen: Sequence[Contact], params: DynamicsParams) -> np.ndarray:
+    """Log of the mean gripper force over each contact when it is replayed under ``params``."""
+    env = make_pawm_env(params)
+    result = []
+    try:
+        env.reset(seed=0)
+        for c in chosen:
+            a, node = c.shard, c.first_node
+            state = PhysicsState(a["qpos"][node], a["qvel"][node], a["qacc_warmstart"][node])
+            write_physics(env.raw, state)
+            env.contacts.clear()
+            impulse = 0.0
+            for k in range(c.length):
+                env.raw.step(a["executed_action"][c.first_step + k])
+                impulse += env.contacts.take()[ROBOT + 1]
+            result.append(np.log(impulse / (c.length * CONTROL_PERIOD) + 0.1))
+    finally:
+        env.close()
+    return np.array(result)
 
 
 def force_by_length(paths: Sequence[str | Path], limit: int = 120) -> dict[str, Any]:
@@ -644,43 +696,23 @@ def force_by_length(paths: Sequence[str | Path], limit: int = 120) -> dict[str, 
         for c in contacts(shard)
     ]
     rng = np.random.default_rng(1)
-    env = make_pawm_env()
-
-    def force(chosen: list[Contact], params: DynamicsParams) -> np.ndarray:
-        env.set_dynamics(params)
-        env.reset(seed=0)
-        result = []
-        for c in chosen:
-            a, node = c.shard, c.first_node
-            state = PhysicsState(a["qpos"][node], a["qvel"][node], a["qacc_warmstart"][node])
-            write_physics(env.raw, state)
-            env.contacts.clear()
-            impulse = 0.0
-            for k in range(c.length):
-                env.raw.step(a["executed_action"][c.first_step + k])
-                impulse += env.contacts.take()[ROBOT + 1]
-            result.append(np.log(impulse / (c.length * CONTROL_PERIOD) + 0.1))
-        return np.array(result)
-
     table = {}
-    try:
-        for low, high in LENGTH_BINS:
-            members = [c for c in pool if low <= c.length < high]
-            if len(members) < 25:
-                continue
-            chosen = [members[i] for i in rng.permutation(len(members))[:limit]]
-            before, after = force(chosen, DynamicsParams()), force(chosen, DynamicsParams(1.5))
-            between = 1.4826 * float(np.median(np.abs(before - np.median(before))))
-            change = float(np.median(after - before))
-            table[f"{low}-{high - 1}" if high < 1000 else f"{low}+"] = {
-                "contacts": len(chosen),
-                "median_force_n": float(np.exp(np.median(before))),
-                "log_force_change_for_mass_1.5": change,
-                "log_force_spread_between_contacts": between,
-                "change_over_spread": abs(change) / between,
-            }
-    finally:
-        env.close()
+    for low, high in LENGTH_BINS:
+        members = [c for c in pool if low <= c.length < high]
+        if len(members) < 25:
+            continue
+        chosen = [members[i] for i in rng.permutation(len(members))[:limit]]
+        before = contact_force(chosen, DynamicsParams())
+        after = contact_force(chosen, DynamicsParams(1.5))
+        between = 1.4826 * float(np.median(np.abs(before - np.median(before))))
+        change = float(np.median(after - before))
+        table[f"{low}-{high - 1}" if high < 1000 else f"{low}+"] = {
+            "contacts": len(chosen),
+            "median_force_n": float(np.exp(np.median(before))),
+            "log_force_change_for_mass_1.5": change,
+            "log_force_spread_between_contacts": between,
+            "change_over_spread": abs(change) / between,
+        }
     return table
 
 
@@ -710,60 +742,3 @@ def followup(pushes: Sequence[str | Path], rollouts: Sequence[str | Path]) -> di
                 if length == HISTORY:
                     entry["linear"]["distinguishability"] = distinguishability(part, linear)
     return result
-
-
-# --- Dataset size --------------------------------------------------------------------------------
-
-
-def learning_curve(
-    paths: Sequence[str | Path], sizes: Sequence[int], test_scenarios: int, repeats: int = 3
-) -> dict[str, Any]:
-    """Probe error on fixed unseen scenarios against the number of scenarios it learned from."""
-    windows = object_shift_windows(load_shards(paths), HISTORY, noise_seed=1)
-    groups = np.unique(windows.group)
-    test = groups[-test_scenarios:]
-    pool = groups[:-test_scenarios]
-    if max(sizes) > len(pool):
-        raise ValueError(f"{len(pool)} scenarios are available for fitting, not {max(sizes)}")
-    unseen = windows.take(np.isin(windows.group, test))
-    curve: dict[str, Any] = {}
-    for size in sizes:
-        errors = []
-        for repeat in range(repeats):
-            chosen = np.random.default_rng([size, repeat]).permutation(pool)[:size]
-            fit = windows.take(np.isin(windows.group, chosen))
-            predicted = Probe().fit_predict(fit, unseen, seed=repeat)
-            errors.append(np.sqrt(np.mean((predicted - unseen.target) ** 2, axis=0)))
-        curve[str(size)] = {
-            "mass_error": float(np.mean(errors, 0)[0]),
-            "friction_error": float(np.mean(errors, 0)[1]),
-            "spread": [float(v) for v in np.std(errors, 0)],
-        }
-    steps = {}
-    chosen_size = None
-    for small, large in zip(sizes[:-1], sizes[1:], strict=True):
-        gain = {
-            k: 1 - curve[str(large)][k] / curve[str(small)][k]
-            for k in ("mass_error", "friction_error")
-        }
-        steps[f"{small} -> {large}"] = gain
-        if chosen_size is None and max(gain.values()) < CURVE_TOLERANCE:
-            chosen_size = small
-    # Validation: how many scenarios until the error estimate itself is known to within 5%?
-    sums, counts = _group_table(unseen, predicted)
-    rng = np.random.default_rng(0)
-    precision = {}
-    for size in (12, 24, 48, 96, 192):
-        rows = rng.integers(0, len(counts), (2000, size))
-        estimates = np.sqrt(sums[rows].sum(1) / counts[rows].sum(1)[:, None])
-        precision[str(size)] = [float(v) for v in estimates.std(0) / estimates.mean(0)]
-    enough = [int(s) for s, v in precision.items() if max(v) <= VALIDATION_STANDARD_ERROR]
-    return {
-        "tolerance": CURVE_TOLERANCE,
-        "test_scenarios": test_scenarios,
-        "log_errors_by_scenarios": curve,
-        "improvement_per_doubling": steps,
-        "chosen_training_scenarios": chosen_size,
-        "relative_standard_error_by_validation_scenarios": precision,
-        "chosen_validation_scenarios": min(enough) if enough else None,
-    }

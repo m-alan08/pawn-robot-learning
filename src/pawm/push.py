@@ -23,7 +23,9 @@ from pawm.env import ACTION_DIM
 from pawm.envs.observation_layout import OBJECT
 
 PHASES = ("lift", "transit", "descend", "push", "retreat", "rest")
-PROFILES = ("steady", "flick", "oscillating")
+# "flick" and "release" speed up at the end, so that the cube slides on when the gripper stops: a
+# flick by a fixed amount, a release up to RELEASE. Datasets store the index; only ever append.
+PROFILES = ("steady", "flick", "oscillating", "release", "oscillating release")
 TARGET_CONTACT_STEPS = (4, 8, 16, 32)
 
 TABLE_HEIGHT = 0.4
@@ -38,6 +40,7 @@ CLEAR_HEIGHT = 0.50  # grip height at which the fingers pass over the cube
 STEERING = 0.22
 RETREAT_STEPS, RETREAT_SPEED = 3, 0.012
 FLICK = (0.006, 0.012, 0.018)  # added to the speed in the last steps of a "flick" push
+RELEASE = (0.012, 0.021, 0.030)  # lowest speeds in the last steps of a "release" push
 MIN_SPEED, MAX_SPEED = 0.0025, 0.022  # gripper travel per control step, m
 MAX_PATH = 0.24
 # The arm cannot reach x > 1.52 m; the table spans x 1.05-1.55 and y 0.4-1.1 m.
@@ -63,10 +66,13 @@ class PushPlan:
         """Requested travel in each step of the push. The first steps close the gap."""
         count = self.target_contact_steps + max(1, round(GAP / self.speed))
         speeds = np.full(count, self.speed)
-        if PROFILES[self.profile] == "flick":
-            speeds[-len(FLICK) :] += FLICK
-        elif PROFILES[self.profile] == "oscillating":
+        name = PROFILES[self.profile]
+        if name.startswith("oscillating"):
             speeds *= 1 + 0.6 * np.sin(2 * np.pi * np.arange(count) / 8)
+        if name == "flick":
+            speeds[-len(FLICK) :] += FLICK
+        elif name.endswith("release"):
+            speeds[-len(RELEASE) :] = np.maximum(speeds[-len(RELEASE) :], RELEASE)
         return speeds
 
 
