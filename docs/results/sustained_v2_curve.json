@@ -1,0 +1,168 @@
+{
+  "tolerance": 0.05,
+  "test_scenarios": 48,
+  "errors_by_scenarios": {
+    "12": {
+      "linear mass": {
+        "log_error": 0.23233501051673622,
+        "standard_error": 0.013322936671280603
+      },
+      "linear friction": {
+        "log_error": 0.12761210512800306,
+        "standard_error": 0.0033390636937122384
+      },
+      "network mass": {
+        "log_error": 0.24342469907030045,
+        "standard_error": 0.02285684181733118
+      },
+      "network friction": {
+        "log_error": 0.1444920120355105,
+        "standard_error": 0.004051455254946347
+      }
+    },
+    "24": {
+      "linear mass": {
+        "log_error": 0.21456058978586942,
+        "standard_error": 0.00251868867791867
+      },
+      "linear friction": {
+        "log_error": 0.12010684105730043,
+        "standard_error": 0.001948281206455204
+      },
+      "network mass": {
+        "log_error": 0.208231002678021,
+        "standard_error": 0.0011254212070757838
+      },
+      "network friction": {
+        "log_error": 0.13081322941034254,
+        "standard_error": 0.0014686236349839745
+      }
+    },
+    "48": {
+      "linear mass": {
+        "log_error": 0.20114367246941783,
+        "standard_error": 0.0016818561434199114
+      },
+      "linear friction": {
+        "log_error": 0.11109162362557357,
+        "standard_error": 0.00035905506931506074
+      },
+      "network mass": {
+        "log_error": 0.19131858401583868,
+        "standard_error": 0.0011074047537522182
+      },
+      "network friction": {
+        "log_error": 0.11916423128472725,
+        "standard_error": 0.0014330713296032242
+      }
+    },
+    "96": {
+      "linear mass": {
+        "log_error": 0.19558527732294104,
+        "standard_error": 0.00044096496942054147
+      },
+      "linear friction": {
+        "log_error": 0.10834459788345198,
+        "standard_error": 0.0001663208847693012
+      },
+      "network mass": {
+        "log_error": 0.1830506527074718,
+        "standard_error": 0.00040079122539442844
+      },
+      "network friction": {
+        "log_error": 0.11647657747036798,
+        "standard_error": 0.0006699877279732997
+      }
+    },
+    "192": {
+      "linear mass": {
+        "log_error": 0.19389123267701902,
+        "standard_error": 0.0
+      },
+      "linear friction": {
+        "log_error": 0.10686140273440202,
+        "standard_error": 0.0
+      },
+      "network mass": {
+        "log_error": 0.1804796693677878,
+        "standard_error": 0.00032330989346937046
+      },
+      "network friction": {
+        "log_error": 0.11270884782281648,
+        "standard_error": 0.00020210235720751542
+      }
+    }
+  },
+  "improvement_per_doubling": {
+    "12 -> 24": {
+      "linear mass": 0.07650341070566469,
+      "linear friction": 0.058813104471353794,
+      "network mass": 0.1445773437399448,
+      "network friction": 0.0946680887923842
+    },
+    "24 -> 48": {
+      "linear mass": 0.06253206765437036,
+      "linear friction": 0.07505998286497184,
+      "network mass": 0.08121950355458496,
+      "network friction": 0.08905061191535935
+    },
+    "48 -> 96": {
+      "linear mass": 0.02763395476594921,
+      "linear friction": 0.0247275685823104,
+      "network mass": 0.043215515894067025,
+      "network friction": 0.02255419923733215
+    },
+    "96 -> 192": {
+      "linear mass": 0.008661411886973891,
+      "linear friction": 0.013689608693231325,
+      "network mass": 0.014045201705959576,
+      "network friction": 0.032347530545443925
+    }
+  },
+  "chosen_training_scenarios": 48,
+  "relative_standard_error_by_validation_scenarios": {
+    "12": [
+      0.052821452441963956,
+      0.07561137805752717,
+      0.05527923382867716,
+      0.09196579270356674
+    ],
+    "24": [
+      0.03875041056779692,
+      0.05445549272377729,
+      0.039444216437435044,
+      0.06724576599221625
+    ],
+    "48": [
+      0.026826138836806797,
+      0.03942692189167983,
+      0.027681007371588396,
+      0.04910414848781928
+    ],
+    "72": [
+      0.021296165533853342,
+      0.030305350346825525,
+      0.02249550358464635,
+      0.037563931458190924
+    ],
+    "96": [
+      0.019010148878566037,
+      0.027015345177504993,
+      0.0196758987824041,
+      0.03385330347675745
+    ],
+    "144": [
+      0.01558982549602926,
+      0.021797026213298668,
+      0.015442451358163129,
+      0.027335762092413625
+    ],
+    "192": [
+      0.013432608665076706,
+      0.019551109950079044,
+      0.013634492212935407,
+      0.024541124330167113
+    ]
+  },
+  "chosen_validation_scenarios": 48
+}
