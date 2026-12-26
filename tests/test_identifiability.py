@@ -63,7 +63,7 @@ def test_windows_stay_inside_one_episode_and_leave_out_the_table_force(pushes):
     changed["step_contact"][:, :3] *= 3  # cube on table
     assert np.array_equal(windows.values, object_shift_windows([(params, changed)]).values)
     other = {k: v.copy() for k, v in a.items()}
-    other["qpos"][101:, 15:18] += 1.0  # every episode but the first
+    other["qpos"][121:, 15:18] += 1.0  # every episode but the first
     first = windows.episode == 0
     moved = object_shift_windows([(params, other)])
     assert np.array_equal(windows.values[first], moved.values[: first.sum()])

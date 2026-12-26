@@ -33,7 +33,9 @@ FINGER_HALF_X, FINGER_HALF_Y = 0.0135, 0.0155  # both closed fingers together
 TRAVEL_PER_UNIT = 0.032  # gripper travel per control step for a command of 1.0, measured
 GAP = 0.010  # clearance between fingers and cube before the push
 CLEAR_HEIGHT = 0.50  # grip height at which the fingers pass over the cube
-STEERING = 0.25  # share of the remaining distance requested per step; stable for delays up to 3
+# Share of the remaining distance requested per step. Higher values oscillate with a delay of 3
+# steps, lower ones are too slow with a gain of 0.7.
+STEERING = 0.22
 RETREAT_STEPS, RETREAT_SPEED = 3, 0.012
 FLICK = (0.006, 0.012, 0.018)  # added to the speed in the last steps of a "flick" push
 MIN_SPEED, MAX_SPEED = 0.0025, 0.022  # gripper travel per control step, m

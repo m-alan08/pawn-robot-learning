@@ -43,7 +43,7 @@ def validation(tmp_path_factory):
 
 
 def push(params: DynamicsParams, plan: PushPlan, seed: int = 7_800_000):
-    env = make_pawm_env(params, max_episode_steps=100, contact_vectors=True)
+    env = make_pawm_env(params, max_episode_steps=DESIGN.max_episode_steps, contact_vectors=True)
     pusher = Pusher(plan)
     episode = run_episode(env, pusher, seed, RNG)
     env.close()
@@ -134,7 +134,7 @@ def test_contact_runs_restart_after_a_gap():
 def test_contact_forces_obey_newton_and_coulomb(mass):
     """During a slow steady push the table carries the weight, and the robot balances friction."""
     plan = PushPlan(16, 0, np.pi / 2, 0.0, 0.006, 0.004, (1.3, 0.6))
-    env = make_pawm_env(max_episode_steps=100)
+    env = make_pawm_env(max_episode_steps=DESIGN.max_episode_steps)
     cube = env.reset(seed=7_800_000)[0]["achieved_goal"]
     env.close()
     plan = replace(plan, start=(float(cube[0]), float(cube[1] - 0.0505)))
@@ -160,14 +160,14 @@ def test_matched_episodes_share_start_and_commands_and_differ_only_in_physics(pi
         groups.setdefault(actuation(params), []).append(read_shard(pilot, entry))
     assert len(groups[1.0, 0]) == 11  # nominal and every mass and friction shift
     first, *others = groups[1.0, 0]
-    onset = np.flatnonzero(first["contact_run"][:100])[0]
+    onset = np.flatnonzero(first["contact_run"][: DESIGN.max_episode_steps])[0]
     for other in others:
         assert np.array_equal(first["commanded_action"], other["commanded_action"])
         assert np.array_equal(first["scenario"], other["scenario"])
         assert np.array_equal(first["env_seed"], other["env_seed"])
         gap = np.abs(first["observation"][:onset] - other["observation"][:onset]).max()
         assert gap < 5e-4  # friction changes how the fingertips rest on the table at reset
-        assert not np.array_equal(first["qpos"][:101], other["qpos"][:101])
+        assert not np.array_equal(first["qpos"][:121], other["qpos"][:121])
 
 
 def test_push_datasets_validate_replay_and_record_the_push_fields(pilot):
@@ -205,7 +205,7 @@ def test_contact_vectors_do_not_change_the_motion():
     plan = DESIGN.scenarios(DESIGN.role("pilot"), 1)[0]
     states = []
     for vectors in (False, True):
-        env = make_pawm_env(max_episode_steps=100, contact_vectors=vectors)
+        env = make_pawm_env(max_episode_steps=DESIGN.max_episode_steps, contact_vectors=vectors)
         states.append(run_episode(env, Pusher(plan.plan), plan.env_seed, RNG).nodes["qpos"])
         env.close()
     assert np.array_equal(states[0], states[1])
