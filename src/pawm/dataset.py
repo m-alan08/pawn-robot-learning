@@ -9,6 +9,9 @@ An episode of T steps stores T+1 *nodes* (states, at reset and after every step)
 (actions and outcomes). Transition t joins step t with nodes t and t+1 of the same episode, so
 ``next_state`` is never stored twice and cannot come from another episode. A dataset holds one
 split only. Archives contain no pickled objects.
+
+Schema version 1 holds policy rollouts. Version 2 adds the fields of scripted pushes
+(``PUSH_STEP_FIELDS``, ``PUSH_EPISODE_FIELDS``) and changes nothing else.
 """
 
 from __future__ import annotations
@@ -17,7 +20,7 @@ import hashlib
 import json
 import shutil
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import combinations
 from pathlib import Path
 from typing import Any
@@ -71,6 +74,26 @@ EPISODE_FIELDS: dict[str, Field] = {
 INDEX_FIELDS: dict[str, Field] = {"node_episode_id": ("<i8", ()), "step_episode_id": ("<i8", ())}
 SCHEMA = {**EPISODE_FIELDS, **NODE_FIELDS, **STEP_FIELDS, **INDEX_FIELDS}
 
+PUSH_SCHEMA_VERSION = 2
+PUSH_STEP_FIELDS: dict[str, Field] = {
+    "robot_force": ("<f8", (3,)),  # mean force of the robot on the object, world frame, N
+    "table_force": ("<f8", (3,)),  # the same for the table
+    "robot_contact_point": ("<f8", (3,)),  # force-weighted, object frame, m; zero without contact
+    "contact_run": ("<i4", ()),  # control steps of unbroken robot contact up to and with this one
+    "phase": ("<i4", ()),  # index into push.PHASES
+}
+PUSH_EPISODE_FIELDS: dict[str, Field] = {
+    "scenario": ("<i8", ()),  # same number: same initial state and plan
+    "contact_steps": ("<i4", ()),  # longest unbroken robot contact in the episode
+    "target_contact_steps": ("<i4", ()),
+    "profile": ("<i4", ()),  # index into push.PROFILES
+    "heading": ("<f8", ()),
+    "lateral_offset": ("<f8", ()),
+    "tip_height": ("<f8", ()),
+    "speed": ("<f8", ()),
+}
+PUSH_SCHEMA = {**SCHEMA, **PUSH_STEP_FIELDS, **PUSH_EPISODE_FIELDS}
+
 
 class DatasetError(RuntimeError):
     pass
@@ -86,6 +109,7 @@ class Episode:
     policy_index: int
     nodes: dict[str, np.ndarray]  # each (T+1, ...)
     steps: dict[str, np.ndarray]  # each (T, ...)
+    push: dict[str, Any] = field(default_factory=dict)  # PUSH_EPISODE_FIELDS, scripted pushes only
 
 
 def content_digest(arrays: dict[str, np.ndarray]) -> str:
@@ -100,10 +124,12 @@ def content_digest(arrays: dict[str, np.ndarray]) -> str:
 
 
 def schema_problems(arrays: dict[str, np.ndarray]) -> list[str]:
-    if set(arrays) != set(SCHEMA):
-        return [f"arrays differ from the schema: {sorted(set(arrays) ^ set(SCHEMA))}"]
+    push = "scenario" in arrays
+    schema = PUSH_SCHEMA if push else SCHEMA
+    if set(arrays) != set(schema):
+        return [f"arrays differ from the schema: {sorted(set(arrays) ^ set(schema))}"]
     problems = []
-    for name, (dtype, shape) in SCHEMA.items():
+    for name, (dtype, shape) in schema.items():
         value = arrays[name]
         if value.dtype.str != dtype or value.shape[1:] != shape:
             problems.append(f"{name} is {value.dtype.str}{value.shape[1:]}, not {dtype}{shape}")
@@ -114,8 +140,9 @@ def schema_problems(arrays: dict[str, np.ndarray]) -> list[str]:
     lengths, ids = arrays["length"].astype(np.int64), arrays["episode_id"]
     if len(np.unique(ids)) != len(ids) or np.any(lengths < 1):
         problems.append("episode ids repeat or an episode is empty")
+    step_names = [*STEP_FIELDS, *(PUSH_STEP_FIELDS if push else ())]
     for names, index, rows in ((NODE_FIELDS, "node_episode_id", lengths + 1),
-                               (STEP_FIELDS, "step_episode_id", lengths)):  # fmt: skip
+                               (step_names, "step_episode_id", lengths)):  # fmt: skip
         if any(len(arrays[n]) != rows.sum() for n in names) or not np.array_equal(
             arrays[index], np.repeat(ids, rows)
         ):
@@ -130,8 +157,9 @@ class DatasetWriter:
     """Writes to ``<out>.partial`` and renames when finished, so an interrupted collection never
     looks like a dataset. Existing datasets are never overwritten."""
 
-    def __init__(self, out: Path, header: dict[str, Any]):
-        self.out, self.header = out, header
+    def __init__(self, out: Path, header: dict[str, Any], version: int = SCHEMA_VERSION):
+        self.out, self.header, self.version = out, header, version
+        self.schema = {SCHEMA_VERSION: SCHEMA, PUSH_SCHEMA_VERSION: PUSH_SCHEMA}[version]
         self.partial = out.with_name(out.name + ".partial")
         for path in (self.out, self.partial):
             if path.exists():
@@ -155,7 +183,10 @@ class DatasetWriter:
         }
         raw |= {n: np.concatenate([e.nodes[n] for e in episodes]) for n in NODE_FIELDS}
         raw |= {n: np.concatenate([e.steps[n] for e in episodes]) for n in STEP_FIELDS}
-        arrays = {n: np.asarray(v, dtype=SCHEMA[n][0]) for n, v in raw.items()}
+        if self.schema is PUSH_SCHEMA:
+            raw |= {n: np.concatenate([e.steps[n] for e in episodes]) for n in PUSH_STEP_FIELDS}
+            raw |= {n: [e.push[n] for e in episodes] for n in PUSH_EPISODE_FIELDS}
+        arrays = {n: np.asarray(v, dtype=self.schema[n][0]) for n, v in raw.items()}
         problems = schema_problems(arrays)
         if problems:
             raise DatasetError(f"{config['disturbance_id']}: " + "; ".join(problems))
@@ -176,14 +207,14 @@ class DatasetWriter:
     def finish(self) -> dict[str, Any]:
         contents = "".join(c["content_sha256"] for c in self.configs)
         manifest = {
-            "schema_version": SCHEMA_VERSION,
+            "schema_version": self.version,
             **self.header,
             "episodes": self.episodes,
             "transitions": self.transitions,
             "content_sha256": hashlib.sha256(contents.encode()).hexdigest(),
             "contact_names": list(CONTACT_NAMES),
             "step_contact_names": list(STEP_CONTACT_NAMES),
-            "arrays": {n: {"dtype": d, "row_shape": list(s)} for n, (d, s) in SCHEMA.items()},
+            "arrays": {n: {"dtype": d, "row_shape": list(s)} for n, (d, s) in self.schema.items()},
             "configs": self.configs,
         }
         text = json.dumps(manifest, indent=2) + "\n"
@@ -205,7 +236,7 @@ def read_manifest(path: str | Path) -> dict[str, Any]:
     if hashlib.sha256(data).hexdigest() != (path / "manifest.sha256").read_text().split()[0]:
         raise DatasetError(f"{path}/manifest.json does not match manifest.sha256")
     manifest = json.loads(data)
-    if manifest.get("schema_version") != SCHEMA_VERSION:
+    if manifest.get("schema_version") not in (SCHEMA_VERSION, PUSH_SCHEMA_VERSION):
         raise DatasetError(f"{path} has schema version {manifest.get('schema_version')}")
     return manifest
 
@@ -265,14 +296,19 @@ class TransitionDataset:
         return sum(len(s.arrays["timestep"]) for s in self.shards)
 
     def transitions(self) -> dict[str, np.ndarray]:
-        """One row per transition. Node fields appear as ``<name>`` and ``next_<name>``."""
+        """One row per transition. Node fields appear as ``<name>`` and ``next_<name>``. The fields
+        of scripted pushes appear only if every shard has them."""
         rows: dict[str, list[np.ndarray]] = {}
+        push = all("scenario" in s.arrays for s in self.shards)
         for shard in self.shards:
             a = shard.arrays
             count = len(a["timestep"])
             # Episode k has k more nodes than steps before it, hence the shift by its rank.
             start = np.arange(count) + np.repeat(np.arange(len(a["length"])), a["length"])
             row = {n: a[n] for n in STEP_FIELDS}
+            if push:
+                row |= {n: a[n] for n in PUSH_STEP_FIELDS}
+                row |= {n: np.repeat(a[n], a["length"]) for n in PUSH_EPISODE_FIELDS}
             for name in NODE_FIELDS:
                 row[name], row[f"next_{name}"] = a[name][start], a[name][start + 1]
             row["episode_id"] = a["step_episode_id"] + shard.episode_offset
@@ -357,8 +393,12 @@ def leakage_problems(paths: Sequence[str | Path]) -> list[str]:
     """Compare datasets of different splits: shared configurations, environment seeds, initial
     states or individual transitions. ``id_test`` may share configurations with the training
     splits (that is its purpose) and ``smoke`` data may reuse any but held-out ones; neither may
-    share anything else."""
+    share anything else.
+
+    Datasets for the same use from different collections (policy rollouts and scripted pushes) may
+    share configurations too, but no seeds or states, so that they can be combined."""
     contents: list[tuple[str, set[Any], set[Any], set[Any], set[Any]]] = []
+    kinds: list[tuple[str, list[str]]] = []
     for path in paths:
         manifest = read_manifest(path)
         ids: set[str] = set()
@@ -375,6 +415,7 @@ def leakage_problems(paths: Sequence[str | Path]) -> list[str]:
             moved = np.setdiff1d(np.arange(len(state)), starts)
             rows |= {state[i].tobytes() for i in moved}
         contents.append((manifest["split"]["name"], ids, seeds, initial, rows))
+        kinds.append((manifest.get("design", "policy_rollouts"), manifest["split"]["uses"]))
     problems = []
     reusable = {
         frozenset(pair)
@@ -383,16 +424,18 @@ def leakage_problems(paths: Sequence[str | Path]) -> list[str]:
             ("nominal", "smoke"), ("train", "smoke"), ("id_test", "smoke"),
         )
     }  # fmt: skip
-    for (name_x, ids_x, *rest_x), (name_y, ids_y, *rest_y) in combinations(contents, 2):
-        if name_x == name_y:
+    for x, y in combinations(range(len(contents)), 2):
+        (name_x, ids_x, *rest_x), (name_y, ids_y, *rest_y) = contents[x], contents[y]
+        same_use = kinds[x][0] != kinds[y][0] and kinds[x][1] == kinds[y][1]
+        if name_x == name_y and not same_use:
             problems.append(f"two datasets of the {name_x!r} split were given; compare splits")
             continue
         label = f"{name_x} and {name_y}"
-        if ids_x & ids_y and frozenset((name_x, name_y)) not in reusable:
+        if ids_x & ids_y and not same_use and frozenset((name_x, name_y)) not in reusable:
             problems.append(f"{label} share configurations {sorted(ids_x & ids_y)}")
-        for what, x, y in zip(
+        for what, a_set, b_set in zip(
             ("environment seeds", "initial states", "later states"), rest_x, rest_y, strict=True
         ):
-            if x & y:
-                problems.append(f"{label} share {len(x & y)} {what}")
+            if a_set & b_set:
+                problems.append(f"{label} share {len(a_set & b_set)} {what}")
     return problems

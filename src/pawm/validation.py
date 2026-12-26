@@ -14,6 +14,7 @@ from pawm.env import DelayLine, ShiftedDynamicsEnv, apply_gain, make_pawm_env
 from pawm.envs.observation_layout import OBJECT
 from pawm.splits import Splits, load_splits
 from pawm.state import PhysicsState, write_physics
+from pawm.sustained import DESIGN, SustainedDesign, actuation, push_problems
 
 
 def _episodes(a: dict[str, np.ndarray]) -> list[tuple[slice, slice]]:
@@ -84,14 +85,23 @@ def dataset_problems(path: str | Path, splits: Splits | None = None) -> list[str
     problems = []
     if manifest["splits"]["digest"] != splits.digest:
         problems.append("the dataset was collected with a different version of the splits")
-    split = splits[manifest["split"]["name"]]
-    if manifest["split"]["uses"] != list(split.uses):
+    push = manifest.get("design") == DESIGN
+    if push:
+        design = SustainedDesign.load(manifest["design_file"], splits)
+        role = design.role(manifest["role"])
+        scenarios = design.scenarios(role, manifest["scenarios"])
+        uses, configs = role.uses, role.configs
+        if manifest["design_digest"] != design.digest:
+            problems.append("the dataset was collected with a different version of the design")
+    else:
+        split = splits[manifest["split"]["name"]]
+        uses, configs = split.uses, split.configs
+    if manifest["split"]["uses"] != list(uses):
         problems.append("the recorded uses differ from the split's")
-    if [c["disturbance_id"] for c in manifest["configs"]] != [
-        c.disturbance_id for c in split.configs
-    ]:
+    if [c["disturbance_id"] for c in manifest["configs"]] != [c.disturbance_id for c in configs]:
         return [*problems, "the configurations differ from the split's"]
     total = 0
+    commands: dict[tuple[float, int], np.ndarray] = {}
     for index, entry in enumerate(manifest["configs"]):
         params = DynamicsParams.from_dict(entry["dynamics"])
         a = read_shard(Path(path), entry)
@@ -100,9 +110,14 @@ def dataset_problems(path: str | Path, splits: Splits | None = None) -> list[str
             a, params, manifest["provenance"]["max_episode_steps"],
             manifest["provenance"]["success_threshold_m"],
         )  # fmt: skip
-        if params != split.configs[index].params:
+        if params != configs[index].params:
             found.append("the dynamics differ from the split's")
-        if a["env_seed"].tolist() != split.env_seeds(index, len(a["env_seed"])):
+        if push:
+            found += push_problems(a, scenarios)
+            first = commands.setdefault(actuation(params), a["commanded_action"])
+            if not np.array_equal(first, a["commanded_action"]):
+                found.append("commands differ between configurations that share gain and delay")
+        elif a["env_seed"].tolist() != split.env_seeds(index, len(a["env_seed"])):
             found.append("the environment seeds are not the ones the split assigns")
         problems += [f"{entry['disturbance_id']}: {problem}" for problem in found]
     if total != manifest["transitions"]:
@@ -127,7 +142,7 @@ def replay(path: str | Path, episodes_per_config: int = 1) -> dict[str, Any]:
     Zero is expected for the first two on the same machine and package versions.
     """
     manifest = read_manifest(path)
-    env = make_pawm_env()
+    env = make_pawm_env(max_episode_steps=manifest["provenance"]["max_episode_steps"])
     result = {"episode": 0.0, "one_step": 0.0, "one_step_without_warmstart": 0.0, "episodes": 0}
     try:
         for entry in manifest["configs"]:

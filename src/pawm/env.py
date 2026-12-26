@@ -86,7 +86,9 @@ class ShiftedDynamicsEnv(gym.Wrapper):
     to observe contacts between them; the resulting motion is bit-identical (tested).
     """
 
-    def __init__(self, env: gym.Env, params: DynamicsParams = NOMINAL):
+    def __init__(
+        self, env: gym.Env, params: DynamicsParams = NOMINAL, contact_vectors: bool = False
+    ):
         super().__init__(env)
         raw: Any = env.unwrapped
         self.raw = raw
@@ -95,7 +97,7 @@ class ShiftedDynamicsEnv(gym.Wrapper):
         self.params = params
         self._pending_change = True
         self.delay = DelayLine(params.action_delay_steps)
-        self.contacts = ContactReader(raw.model)
+        self.contacts = ContactReader(raw.model, contact_vectors)
         raw._mujoco_step = self._observed_step
 
     def _observed_step(self, action: np.ndarray) -> None:
@@ -131,6 +133,7 @@ class ShiftedDynamicsEnv(gym.Wrapper):
             **info,
             "commanded_action": commanded.copy(),
             "executed_action": executed.copy(),
+            **(self.contacts.take_vectors() if self.contacts.vectors else {}),
             "step_contact": self.contacts.take(),
             "disturbance_id": self.params.disturbance_id,
         }
@@ -142,5 +145,11 @@ class ShiftedDynamicsEnv(gym.Wrapper):
         super().close()
 
 
-def make_pawm_env(params: DynamicsParams = NOMINAL) -> ShiftedDynamicsEnv:
-    return ShiftedDynamicsEnv(make_env(EnvConfig(ENV_ID)), params)
+def make_pawm_env(
+    params: DynamicsParams = NOMINAL,
+    max_episode_steps: int | None = None,
+    contact_vectors: bool = False,
+) -> ShiftedDynamicsEnv:
+    """``max_episode_steps=None`` keeps the environment's own horizon of 50."""
+    config = EnvConfig(ENV_ID, max_episode_steps=max_episode_steps)
+    return ShiftedDynamicsEnv(make_env(config), params, contact_vectors)

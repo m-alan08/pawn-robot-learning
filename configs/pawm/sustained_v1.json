@@ -1,0 +1,12 @@
+{
+  "name": "pawm-sustained-push-v1",
+  "description": "Scripted pushes with planned contact durations, see docs/SUSTAINED_PUSH.md. Every role uses the configurations of existing splits and its own block of environment seeds, which no split uses. The heldout and id_test splits have no role here.",
+  "splits": "configs/pawm/splits_v1.json",
+  "max_episode_steps": 100,
+  "plan_seed": 8950000,
+  "roles": {
+    "pilot": {"configs_from": ["nominal", "train"], "uses": ["smoke"], "env_seeds": [7800000, 7850000]},
+    "train": {"configs_from": ["nominal", "train"], "uses": ["training"], "env_seeds": [7600000, 7700000]},
+    "validation": {"configs_from": ["validation"], "uses": ["model_selection"], "env_seeds": [7700000, 7750000]}
+  }
+}

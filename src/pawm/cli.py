@@ -29,9 +29,11 @@ from pawm.dataset import Episode, leakage_problems, read_manifest
 from pawm.dynamics import BOUNDS, NOMINAL, DynamicsParams
 from pawm.env import make_pawm_env
 from pawm.envs.factory import make_env
+from pawm.identifiability import describe, learning_curve, study
 from pawm.paths import checkpoint_path
 from pawm.provenance import collect_provenance
 from pawm.splits import DEFAULT_SPLITS, ROOT, SplitError, load_splits, rollout_rng
+from pawm.sustained import DEFAULT_DESIGN, collect_pushes
 from pawm.validation import dataset_problems, replay
 
 PUSH_CHECKPOINTS = [f"fetch_push_fp32_seed{k}" for k in range(3)]
@@ -187,6 +189,23 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_argument("--episodes-per-config", type=int, help="override the configured number")
     sub.add_argument("--dry-run", action="store_true", help="only show what would be collected")
     sub.add_argument("--allow-heldout", action="store_true", help="for the final evaluation only")
+    sub = subs.add_parser("collect-pushes", help="collect matched sustained pushes")
+    sub.add_argument("--role", choices=["pilot", "train", "validation"], required=True)
+    sub.add_argument("--scenarios", type=int, required=True, help="pushes per configuration")
+    sub.add_argument("--out", type=Path, required=True)
+    sub.add_argument("--design", type=Path, default=DEFAULT_DESIGN)
+    sub = subs.add_parser("describe", help="contact durations and tipping in datasets")
+    sub.add_argument("datasets", type=Path, nargs="+")
+    sub = subs.add_parser("study", help="compare how identifiable mass and friction are")
+    sub.add_argument("--pushes", type=Path, nargs="+", required=True)
+    sub.add_argument("--rollouts", type=Path, nargs="+", required=True)
+    sub.add_argument("--contacts", type=int, default=400, help="contacts to re-simulate")
+    sub.add_argument("--out", type=Path, required=True, help="JSON file for the results")
+    sub = subs.add_parser("curve", help="choose the dataset size from a learning curve")
+    sub.add_argument("--pushes", type=Path, nargs="+", required=True)
+    sub.add_argument("--sizes", type=int, nargs="+", required=True, help="numbers of scenarios")
+    sub.add_argument("--test-scenarios", type=int, default=96)
+    sub.add_argument("--out", type=Path, required=True, help="JSON file for the results")
     sub = subs.add_parser("validate", help="check a dataset's files, rules and physics")
     sub.add_argument("dataset", type=Path)
     sub.add_argument("--replay", type=int, default=1, help="episodes per configuration to re-run")
@@ -228,6 +247,23 @@ def main(arguments: list[str] | None = None) -> int:
                 "content_sha256": result["content_sha256"],
                 "source_is_committed": result["provenance"]["source_is_committed"],
                 "limitation": result["policy"]["limitation"]})  # fmt: skip
+    elif args.command == "collect-pushes":
+        result = collect_pushes(args.role, args.scenarios, args.out, args.design)
+        shown = {n: result[n] for n in ("role", "scenarios", "episodes", "transitions")}
+        shown["content_sha256"] = result["content_sha256"]
+        shown["source_is_committed"] = result["provenance"]["source_is_committed"]
+        shown["pushes_started"] = sum(c["pushes_started"] for c in result["configs"])
+        _print(shown)
+    elif args.command == "describe":
+        _print(describe(args.datasets))
+    elif args.command == "study":
+        result = study(args.pushes, args.rollouts, args.contacts)
+        args.out.write_text(json.dumps(result, indent=2) + "\n")
+        _print(result["gate"])
+    elif args.command == "curve":
+        result = learning_curve(args.pushes, args.sizes, args.test_scenarios)
+        args.out.write_text(json.dumps(result, indent=2) + "\n")
+        _print(result)
     elif args.command == "validate":
         report = check_dataset(args.dataset, args.replay)
         _print(report)

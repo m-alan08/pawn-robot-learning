@@ -19,6 +19,7 @@ from pawm.base_policy.checkpoint import deterministic_policy_function, load_poli
 from pawm.base_policy.normalizer import FrozenNormalizer
 from pawm.dataset import (
     NODE_FIELDS,
+    PUSH_STEP_FIELDS,
     STEP_FIELDS,
     DatasetWriter,
     Episode,
@@ -115,8 +116,10 @@ def run_episode(
     env: ShiftedDynamicsEnv, actor: Actor, env_seed: int, rng: np.random.Generator,
     policy_index: int = 0,
 ) -> Episode:  # fmt: skip
+    """With an environment that records contact vectors, the steps also hold those."""
+    vectors = ("robot_force", "table_force", "robot_contact_point") if env.contacts.vectors else ()
     nodes: dict[str, list[Any]] = {n: [] for n in NODE_FIELDS}
-    steps: dict[str, list[Any]] = {n: [] for n in STEP_FIELDS}
+    steps: dict[str, list[Any]] = {n: [] for n in (*STEP_FIELDS, *vectors)}
 
     def record_node(observation: dict[str, np.ndarray]) -> None:
         physics = read_physics(env.raw)
@@ -144,6 +147,7 @@ def run_episode(
             "truncated": truncated,
             "is_success": bool(info["is_success"]),
             "step_contact": info["step_contact"],
+            **{n: info[n] for n in vectors},
         }
         for name, value in values.items():
             steps[name].append(value)
@@ -152,7 +156,10 @@ def run_episode(
         env_seed,
         policy_index,
         {n: np.asarray(v, dtype=NODE_FIELDS[n][0]) for n, v in nodes.items()},
-        {n: np.asarray(v, dtype=STEP_FIELDS[n][0]) for n, v in steps.items()},
+        {
+            n: np.asarray(v, dtype={**STEP_FIELDS, **PUSH_STEP_FIELDS}[n][0])
+            for n, v in steps.items()
+        },
     )
 
 

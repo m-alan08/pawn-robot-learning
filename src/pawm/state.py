@@ -81,10 +81,16 @@ class ContactReader:
     therefore accumulates over the simulation substeps of one control step, and ``take`` returns
     the result in the order of ``STEP_CONTACT_NAMES``: the fraction of substeps in contact and
     the normal and tangential impulses.
+
+    With ``vectors=True`` it also accumulates the force vectors on the object, for
+    ``take_vectors``: the mean force from the robot and from the table over the control step (world
+    frame, N), and where the robot touched (force-weighted mean, in the object's frame, m).
     """
 
-    def __init__(self, model: Any):
+    def __init__(self, model: Any, vectors: bool = False):
         self.model = model
+        self.vectors = vectors
+        self.object_body = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, OBJECT_BODY)
         kinds = []
         for g in range(model.ngeom):
             body = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, model.geom_bodyid[g])
@@ -98,6 +104,8 @@ class ContactReader:
 
     def clear(self) -> None:
         self._sum, self._substeps = np.zeros((len(CONTACT_PAIRS), 3)), 0
+        self._force = {"robot": np.zeros(3), "table": np.zeros(3)}
+        self._point, self._weight = np.zeros(3), 0.0
 
     def read(self, data: Any) -> np.ndarray:
         result, force = np.zeros((len(CONTACT_PAIRS), 3)), np.zeros(6)
@@ -114,6 +122,34 @@ class ContactReader:
         self._sum[:, 0] += now[:, 0] > 0
         self._sum[:, 1:] += now[:, 1:] * self.model.opt.timestep
         self._substeps += 1
+        if self.vectors:
+            self._observe_vectors(data)
+
+    def _observe_vectors(self, data: Any) -> None:
+        local = np.zeros(6)
+        for index in range(data.ncon):
+            contact = data.contact[index]
+            first, second = self.kinds[contact.geom1], self.kinds[contact.geom2]
+            other = second if first == "object" else first
+            if "object" not in (first, second) or other not in self._force:
+                continue
+            mujoco.mj_contactForce(self.model, data, index, local)
+            # The contact frame's first axis points from geom1 to geom2; the force acts on geom2.
+            force = contact.frame.reshape(3, 3).T @ local[:3]
+            self._force[other] += force if second == "object" else -force
+            if other == "robot":
+                rotation = data.xmat[self.object_body].reshape(3, 3)
+                self._point += local[0] * (rotation.T @ (contact.pos - data.xpos[self.object_body]))
+                self._weight += local[0]
+
+    def take_vectors(self) -> dict[str, np.ndarray]:
+        """Call before ``take``, which clears the sums."""
+        steps = max(self._substeps, 1)
+        return {
+            "robot_force": self._force["robot"] / steps,
+            "table_force": self._force["table"] / steps,
+            "robot_contact_point": self._point / self._weight if self._weight else np.zeros(3),
+        }
 
     def take(self) -> np.ndarray:
         result = self._sum.copy()
