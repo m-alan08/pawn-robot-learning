@@ -1,5 +1,7 @@
 # Collected datasets: splits_v1
 
+This page describes the policy rollouts. The scripted pushes (912 training and 480 validation episodes) are described in [SUSTAINED_PUSH.md](SUSTAINED_PUSH.md).
+
 Collected on 2026-12-25 from commit `90a3399` with a clean tree. Files: `$PAWM_DATA_DIR/datasets/splits_v1/<split>` (75 MB, not in git). No model has been trained on them.
 
 | Split | Use | Configurations | Episodes | Transitions | `content_sha256` (first 16) |
@@ -53,7 +55,7 @@ Success in `train` is 94% or more in every configuration without delay, 80 to 98
 
 Measured on 2026-12-25 with one-off scripts that are not in this repository. "Training" is `nominal` and `train` together.
 
-**Verdict: varied enough for a baseline model of pushing. Not suited to show adaptation to mass.** The reason first given here, that contacts are too short, was wrong. The [sustained-push pilot](SUSTAINED_PUSH.md) showed that mass has no systematic effect on motion, however long the contact lasts.
+**Verdict: varied enough for a baseline model of pushing. Not suited on its own to show adaptation to mass.** The reason first given here, that contacts are too short, was wrong. The [sustained-push pilot](SUSTAINED_PUSH.md) showed that mass has no systematic effect on motion, however long the contact lasts. A model needs the gripper force to notice it, and the pushes make that much easier.
 
 | | Training | Validation |
 | --- | --- | --- |
