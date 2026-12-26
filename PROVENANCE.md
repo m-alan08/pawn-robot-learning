@@ -12,7 +12,7 @@ This project started inside the failure-aware robot control repository (`farc`) 
 | Source | Here | Changes |
 | --- | --- | --- |
 | `src/farc/pawm/*.py` | `src/pawm/` | imports; the repository root is one level up; wording |
-| `configs/pawm/` | `configs/pawm/` | none (the splits digest is unchanged) |
+| `configs/pawm/` | `configs/pawm/` | none (the splits digest is unchanged, so the description in `splits_v1.json` still names `docs/PAWM_BENCHMARK.md`, now `docs/BENCHMARK.md`) |
 | `tests/test_pawm_*.py` | `tests/test_*.py` | imports, the renamed data variable, and one replaced test (below) |
 | `docs/PAWM_BENCHMARK.md` | `docs/BENCHMARK.md` | commands and links |
 | `scripts/pawm.py` | `pawm` command, `python -m pawm` | a script named `pawm.py` would hide the package |

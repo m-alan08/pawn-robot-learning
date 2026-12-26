@@ -97,7 +97,7 @@ The fourth action entry has no effect in FetchPush (blocked fingers). The execut
 
 ### What is a Markov state here
 
-- **`(qpos, qvel)` with the executed action, mass and friction** determines the next state, up to solver tolerance (largest difference seen: 3e-6). Adding `qacc_warmstart` makes it bit-exact.
+- **`(qpos, qvel)` with the executed action, mass and friction** determines the next state, up to solver tolerance. Over a third of the `train` steps the largest difference was 2e-5 in `qpos` and 9e-4 in `qvel`; 99.9% were below 1e-9. Adding `qacc_warmstart` makes it bit-exact.
 - **Delay adds hidden history.** With the *commanded* action as input, the state must also contain `delay_buffer`. Otherwise the problem is partially observable, even if the delay is constant.
 - **The 25-entry observation is not strictly Markov.** It lacks the arm's joint state and the gripper's orientation. In a small check (82 pairs of recorded arm poses with the same observation, at rest) the effect on the next gripper position was about 0.1 mm (median) and 1 mm (largest), against steps of about 25 mm. The effect on contacts was not measured; the gripper does tilt during pushes.
 - **Unobserved parameters.** If the parameters vary across the data and are not an input, the model faces a hidden-parameter problem. That is PAWM's adaptation setting, and it should be a stated choice.
@@ -152,8 +152,8 @@ Bit-exact replay is expected on the same machine with the locked versions. Other
 
 ## Not done yet
 
-- No training, validation, `id_test` or held-out dataset has been collected; only smoke-scale data. The prepared collections total 2,940 episodes (147,000 transitions, roughly 100 MB and a few minutes on an M5 laptop).
-- The number of episodes per configuration and the exploration noise (0.2) are starting points, not tuned or justified by a power analysis.
+- `nominal`, `train` and `validation` are collected ([DATASETS.md](DATASETS.md)); `id_test` and `heldout` are not.
+- The number of episodes per configuration is a starting point, not justified by a learning curve or power analysis.
 - The policies were trained on nominal dynamics. Under strong shifts the data shows a failing policy, and policy quality is confounded with the dynamics. Comparisons across configurations need a control for that, such as replaying the same commands.
 - Shifts are constant within an episode. Changes during an episode, which online adaptation needs, are not implemented.
 - Observation noise, damping, geometry and gravity are not varied.
